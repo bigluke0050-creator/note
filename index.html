@@ -1,0 +1,4338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CraftNote">
+  <meta name="theme-color" content="#F6F5F0" id="meta-theme-color">
+  <title>CraftNote v2.3 — 本地优先笔记本</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F5F3EB'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%232B3A8C'/%3E%3Cpath d='M22 20c5 1 8 4 7 9-1 4-6 5-5 10 1 4 6 5 9 9-7 3-16-1-19-8-3-8 0-16 8-20z' fill='%237BC6A4'/%3E%3Cpath d='M42 16c6 4 9 11 8 18-3-2-6-5-7-9-1-4 1-7-1-9z' fill='%237BC6A4'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23F5F3EB'/%3E%3Ccircle cx='90' cy='90' r='56' fill='%232B3A8C'/%3E%3Cpath d='M62 56c14 3 22 11 20 25-3 11-17 14-14 28 3 11 17 14 25 25-20 8-45-3-53-22-8-22 0-45 22-56z' fill='%237BC6A4'/%3E%3Cpath d='M118 45c17 11 25 31 22 50-8-6-17-14-20-25-3-11 3-20-2-25z' fill='%237BC6A4'/%3E%3C/svg%3E">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (Craft Warm Paper & Obsidian)
+       ========================================================================== */
+    :root {
+      --bg-app: #F6F5F0;
+      --bg-sidebar: #F0EEE6;
+      --bg-surface: #FFFFFF;
+      --bg-paper: #FCFBF8;
+      --bg-paper-frame: #EFECE3;
+      --bg-muted: #ECE9E0;
+      --bg-hover: rgba(28, 27, 24, 0.055);
+      --bg-active: rgba(28, 27, 24, 0.09);
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --bg-glass-strong: rgba(252, 251, 248, 0.94);
+
+      --border-subtle: #E6E2D6;
+      --border-strong: #D5CFC0;
+      --border-glass: rgba(255, 255, 255, 0.78);
+
+      --text-primary: #1C1B18;
+      --text-secondary: #524F47;
+      --text-muted: #6E6A61;
+      --text-faint: #9B968C;
+
+      --accent-blue: #1677FF;
+      --accent-orange: #D98A2B;
+      --accent-green: #2E6B53;
+      --accent-slate: #536D82;
+      --accent-gold: #A68942;
+      --accent-charcoal: #2C2B28;
+      --accent-danger: #D93838;
+      --highlight-bg: #FDEAA8;
+      --highlight-text: #1C1B18;
+
+      --shadow-xs: 0 1px 2px rgba(28, 27, 24, 0.04);
+      --shadow-sm: 0 2px 8px rgba(28, 27, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(28, 27, 24, 0.08);
+      --shadow-glass: 0 8px 32px rgba(28, 27, 24, 0.10), 0 1px 3px rgba(28, 27, 24, 0.06);
+      --shadow-popover: 0 16px 48px rgba(28, 27, 24, 0.14), 0 2px 8px rgba(28, 27, 24, 0.06);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --sidebar-width: 268px;
+      --topbar-height: 56px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-smooth: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --doc-font-size: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #141412;
+      --bg-sidebar: #1A1917;
+      --bg-surface: #1E1D1A;
+      --bg-paper: #24231F;
+      --bg-paper-frame: #2C2A25;
+      --bg-muted: #282622;
+      --bg-hover: rgba(242, 239, 233, 0.07);
+      --bg-active: rgba(242, 239, 233, 0.12);
+      --bg-glass: rgba(34, 33, 29, 0.80);
+      --bg-glass-strong: rgba(32, 31, 27, 0.94);
+
+      --border-subtle: #33312C;
+      --border-strong: #46433C;
+      --border-glass: rgba(255, 255, 255, 0.09);
+
+      --text-primary: #F2EFE9;
+      --text-secondary: #C7C2B8;
+      --text-muted: #969186;
+      --text-faint: #68645C;
+
+      --accent-blue: #3B8BFF;
+      --highlight-bg: rgba(217, 138, 43, 0.34);
+      --highlight-text: #F9F5EB;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.40);
+      --shadow-glass: 0 10px 36px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-popover: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast), color var(--transition-fast);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ==========================================================================
+       3. APP SHELL LAYOUT (Desktop Sidebar + Mobile Full-Screen)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: width var(--transition-smooth), transform var(--transition-smooth);
+      z-index: 30;
+      user-select: none;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      border-right-color: transparent;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .space-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+    }
+    .space-brand:hover {
+      background: var(--bg-hover);
+    }
+    .space-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+    .space-title {
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px 16px;
+    }
+
+    .sidebar-nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+    .sidebar-nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .sidebar-nav-item.active {
+      background: var(--bg-active);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .sidebar-nav-item .nav-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-faint);
+      font-weight: 500;
+    }
+
+    .sidebar-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 10px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-footer-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      gap: 6px;
+      background: var(--bg-hover);
+    }
+    .sidebar-footer-btn:hover {
+      background: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+      background-color: var(--bg-app);
+    }
+
+    .topbar {
+      height: calc(var(--topbar-height) + var(--safe-top));
+      padding-top: var(--safe-top);
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+      background: var(--bg-app);
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .topbar-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 46%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+      padding: 3px;
+    }
+
+    .glass-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+    }
+    .glass-icon-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .glass-text-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      gap: 6px;
+    }
+    .glass-text-btn:hover {
+      background: var(--bg-surface);
+    }
+    .glass-text-btn.primary {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: transparent;
+    }
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px 20px 48px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .content-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       4. CRAFT PAPER CARDS, HOME VIEW & QUICK ACTIONS (v2.2)
+       ========================================================================== */
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 0 10px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .section-title svg {
+      color: var(--text-muted);
+    }
+
+    .recent-carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x proximity;
+    }
+
+    /* Craft Paper Card */
+    .paper-card {
+      background: var(--bg-paper-frame);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+      box-shadow: var(--shadow-xs);
+    }
+    .paper-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+    .paper-card.selected {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px var(--accent-blue);
+    }
+    .paper-card.pinned {
+      border-color: rgba(217, 138, 43, 0.45);
+    }
+
+    .paper-card-inner {
+      background: var(--bg-paper);
+      border-radius: 13px;
+      padding: 14px 14px 10px;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .recent-carousel .paper-card {
+      width: 176px;
+      height: 218px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+    }
+
+    /* v2.1 Title Protection: flex-shrink: 0 + generous line-height + integrated divider */
+    .paper-card-title {
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .paper-card-preview {
+      font-size: 11.5px;
+      line-height: 1.58;
+      color: var(--text-secondary);
+      word-break: break-word;
+      overflow: hidden;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+    .paper-card-preview::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      background: linear-gradient(to bottom, transparent, var(--bg-paper) 92%);
+      pointer-events: none;
+    }
+    .paper-card-preview h1, .paper-card-preview h2, .paper-card-preview h3, .paper-card-preview h4 {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      color: var(--text-primary);
+    }
+    .paper-card-preview p {
+      margin: 0 0 4px;
+    }
+    .paper-card-preview ul, .paper-card-preview ol {
+      margin: 2px 0;
+      padding-left: 14px;
+    }
+
+    /* v2.2 Dedicated Card Footer & Quick Action Buttons */
+    .paper-card-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      position: relative;
+      z-index: 3;
+    }
+    .paper-card-date {
+      font-size: 11px;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .card-action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-action-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .card-action-btn.pinned {
+      color: var(--accent-orange);
+    }
+    .card-action-btn.pinned:hover {
+      background: rgba(217, 138, 43, 0.14);
+      color: var(--accent-orange);
+    }
+    .card-action-btn.starred {
+      color: var(--accent-orange);
+    }
+    .card-action-btn.starred:hover {
+      background: rgba(217, 138, 43, 0.12);
+      color: var(--accent-orange);
+    }
+    .card-action-btn.danger:hover {
+      background: rgba(217, 56, 56, 0.12);
+      color: var(--accent-danger);
+    }
+
+    .doc-list-item.pinned {
+      border-color: rgba(217, 138, 43, 0.45);
+    }
+
+    .card-select-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .paper-card.selected .card-select-badge,
+    .doc-list-item.selected .card-select-badge {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    /* Empty State Card */
+    .empty-hero {
+      background: var(--bg-paper-frame);
+      border: 1px dashed var(--border-strong);
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 18px;
+    }
+    .empty-hero-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .empty-hero h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .empty-hero p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+    .empty-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* List Rows */
+    .craft-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .craft-list-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background-color var(--transition-fast);
+    }
+    .craft-list-row:last-child {
+      border-bottom: none;
+    }
+    .craft-list-row:hover {
+      background: var(--bg-hover);
+    }
+    .craft-list-row-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+    .craft-list-row-title {
+      flex: 1;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .craft-list-row-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-faint);
+      font-size: 14px;
+    }
+
+    .mini-doc-icon {
+      width: 24px;
+      height: 28px;
+      border-radius: 5px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+      flex-shrink: 0;
+    }
+    .mini-doc-icon span {
+      height: 2px;
+      background: var(--text-faint);
+      border-radius: 2px;
+      opacity: 0.65;
+    }
+    .mini-doc-icon span:first-child {
+      width: 80%;
+      background: var(--text-secondary);
+    }
+    .mini-doc-icon span:last-child {
+      width: 60%;
+    }
+
+    .pinned-tags-box {
+      background: var(--bg-muted);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .tag-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .tag-pill.pinned {
+      background: var(--bg-paper-frame);
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       5. FOLDER / DOCS COLLECTION VIEW (JS Flexbox Waterfall, Grid, List)
+       ========================================================================== */
+    .view-big-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .search-bar-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-muted);
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 0 40px 0 42px;
+      font-size: 16px;
+      color: var(--text-primary);
+      outline: none;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .search-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+    .search-input::placeholder {
+      color: var(--text-faint);
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: var(--text-muted);
+    }
+
+    /* v2.1+ JS-Balanced Flexbox Masonry (Zero CSS column-count clipping!) */
+    .docs-waterfall {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+    }
+    .waterfall-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .docs-waterfall .paper-card {
+      width: 100%;
+    }
+    .docs-waterfall .paper-card-inner {
+      min-height: 170px;
+      max-height: 350px;
+    }
+
+    /* Uniform Grid Layout */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .docs-grid .paper-card {
+      height: 248px;
+    }
+
+    /* Compact List Layout */
+    .docs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .doc-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .doc-list-item:hover {
+      border-color: var(--border-strong);
+    }
+    .doc-list-item.selected {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1.5px var(--accent-blue);
+    }
+    .doc-list-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .doc-list-item-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .doc-list-item-snippet {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .doc-list-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .doc-list-item-date {
+      font-size: 12px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+    }
+
+    /* Batch Action Bar */
+    .batch-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(20px + var(--safe-bottom));
+      z-index: 60;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-popover);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .batch-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+    .batch-btn:hover {
+      background: var(--bg-hover);
+    }
+    .batch-btn.danger {
+      color: var(--accent-danger);
+    }
+
+    /* ==========================================================================
+       6. DOCUMENT EDITOR VIEW (Craft Paper Canvas)
+       ========================================================================== */
+    .editor-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-paper);
+    }
+
+    .editor-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + var(--safe-top)) 14px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .editor-meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .folder-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .editor-tag-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .editor-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .editor-tag-chip button {
+      width: 14px;
+      height: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .editor-tag-input {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      font-size: 12px;
+      width: 96px;
+      outline: none;
+    }
+    .editor-tag-input:focus {
+      border-style: solid;
+      border-color: var(--text-muted);
+      width: 124px;
+    }
+
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .md-tool-btn {
+      height: 32px;
+      min-width: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .md-tool-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .md-tool-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-subtle);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .editor-workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .editor-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px 24px 120px;
+      max-width: 820px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .editor-workspace.split .editor-pane {
+      max-width: none;
+      margin: 0;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .editor-title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .editor-title-input::placeholder {
+      color: var(--text-faint);
+    }
+
+    .editor-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 420px;
+      border: none;
+      background: transparent;
+      font-size: var(--doc-font-size, 16px);
+      line-height: 1.75;
+      color: var(--text-primary);
+      outline: none;
+      resize: none;
+    }
+    .editor-textarea::placeholder {
+      color: var(--text-faint);
+    }
+
+    /* Rendered Markdown Preview */
+    .md-preview {
+      font-size: var(--doc-font-size, 16px);
+      line-height: 1.75;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .md-preview-doc-title {
+      font-size: calc(var(--doc-font-size, 16px) * 1.75);
+      font-weight: 800;
+      margin: 0 0 18px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .md-preview h1 { font-size: 1.7em; font-weight: 800; margin: 1.1em 0 0.5em; line-height: 1.3; }
+    .md-preview h2 { font-size: 1.35em; font-weight: 700; margin: 1.05em 0 0.45em; line-height: 1.35; }
+    .md-preview h3 { font-size: 1.15em; font-weight: 700; margin: 0.95em 0 0.4em; }
+    .md-preview h4 { font-size: 1.02em; font-weight: 600; margin: 0.85em 0 0.35em; }
+    .md-preview p { margin: 0 0 0.85em; }
+    .md-preview strong { font-weight: 700; }
+    .md-preview em { font-style: italic; }
+    .md-preview mark {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .md-preview blockquote {
+      margin: 12px 0;
+      padding: 12px 16px;
+      background: var(--bg-paper-frame);
+      border-left: 3.5px solid var(--accent-orange);
+      border-radius: 10px;
+      color: var(--text-secondary);
+    }
+    .md-preview blockquote p:last-child { margin-bottom: 0; }
+    .md-preview code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .md-preview pre {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .md-preview pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 0.85em;
+      line-height: 1.6;
+    }
+    .md-preview hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 20px 0;
+    }
+    .md-preview ul, .md-preview ol {
+      padding-left: 22px;
+      margin: 8px 0 12px;
+    }
+    .md-preview li {
+      margin-bottom: 4px;
+    }
+    .md-preview a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .md-preview .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .md-preview table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+      font-size: 0.88em;
+      line-height: 1.6;
+    }
+    .md-preview th, .md-preview td {
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      text-align: left;
+      vertical-align: top;
+      min-width: 110px;
+      word-break: break-word;
+    }
+    .md-preview th:last-child, .md-preview td:last-child {
+      border-right: none;
+    }
+    .md-preview tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .md-preview th {
+      background: var(--bg-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .paper-card-preview .table-wrap {
+      margin: 4px 0;
+      border-radius: 6px;
+    }
+    .paper-card-preview th, .paper-card-preview td {
+      padding: 3px 5px;
+      font-size: 10px;
+      min-width: auto;
+    }
+    .md-task-item {
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-left: -22px;
+      padding: 3px 0;
+    }
+    .md-task-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 4px;
+      accent-color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .md-task-item.done .md-task-text {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+    .inline-tag-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-muted);
+      color: var(--accent-slate);
+      font-size: 0.88em;
+      font-weight: 500;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-muted);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+    .mode-switch button {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .mode-switch button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ==========================================================================
+       7. TASKS & CALENDAR VIEWS
+       ========================================================================== */
+    .quick-task-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .quick-task-input {
+      flex: 1;
+      height: 44px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: 16px;
+      outline: none;
+    }
+    .quick-task-input:focus {
+      border-color: var(--border-strong);
+    }
+    .btn-primary {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--text-primary);
+      color: var(--bg-app);
+      font-size: 14px;
+      font-weight: 600;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-secondary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      gap: 6px;
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+    .btn-danger {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: rgba(217, 56, 56, 0.12);
+      color: var(--accent-danger);
+      font-size: 14px;
+      font-weight: 600;
+      gap: 6px;
+    }
+
+    .task-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .task-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .task-card-text {
+      font-size: 15px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .task-card.done .task-card-text {
+      text-decoration: line-through;
+      color: var(--text-faint);
+    }
+    .task-card-source {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .task-card-source:hover {
+      color: var(--accent-blue);
+    }
+
+    .calendar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 20px;
+    }
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .calendar-month-label {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-faint);
+      margin-bottom: 8px;
+    }
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .calendar-day {
+      aspect-ratio: 1;
+      max-height: 52px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      position: relative;
+    }
+    .calendar-day:hover {
+      background: var(--bg-hover);
+    }
+    .calendar-day.other-month {
+      color: var(--text-faint);
+      opacity: 0.45;
+    }
+    .calendar-day.today {
+      background: var(--bg-muted);
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+    .calendar-day.selected {
+      background: var(--text-primary);
+      color: var(--bg-app);
+    }
+    .calendar-day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      margin-top: 2px;
+    }
+    .calendar-day.selected .calendar-day-dot {
+      background: var(--bg-app);
+    }
+
+    /* ==========================================================================
+       8. MOBILE FLOATING LIQUID GLASS NAVIGATION BAR
+       ========================================================================== */
+    .mobile-bottom-bar {
+      display: none;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(14px + var(--safe-bottom));
+      z-index: 45;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .liquid-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      border-radius: var(--radius-pill);
+    }
+
+    .liquid-nav-btn {
+      width: 52px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      color: var(--text-primary);
+    }
+    .liquid-nav-btn.active {
+      background: var(--bg-active);
+      color: var(--accent-blue);
+    }
+
+    .liquid-fab-plus {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      color: var(--bg-app);
+      margin: 3px;
+    }
+
+    /* ==========================================================================
+       9. POPOVER MENU, MODALS & TOASTS
+       ========================================================================== */
+    .popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: transparent;
+    }
+    .popover-menu {
+      position: fixed;
+      top: calc(58px + var(--safe-top));
+      right: 16px;
+      width: 256px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: var(--shadow-popover);
+      padding: 8px;
+      z-index: 75;
+      animation: popIn 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+      transform-origin: top right;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(-6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .popover-item {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .popover-item:hover {
+      background: var(--bg-hover);
+    }
+    .popover-item.danger {
+      color: var(--accent-danger);
+    }
+    .popover-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 6px 8px;
+    }
+    .popover-sublabel {
+      padding: 6px 12px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-faint);
+    }
+
+    /* v2.3 Font Size Popover & Slider */
+    .font-size-popover {
+      width: 268px;
+      padding: 14px 16px;
+    }
+    .font-size-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .font-size-popover-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .font-size-val-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .font-size-reset-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent-blue);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .font-size-reset-btn:hover {
+      background: var(--bg-hover);
+    }
+    .font-size-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .font-step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .font-step-btn:hover {
+      background: var(--bg-active);
+    }
+    .font-range-input {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      outline: none;
+      cursor: pointer;
+    }
+    .font-range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2.5px solid var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+    }
+    .font-range-input::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+    .font-range-input::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2.5px solid var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .font-aa-btn {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 14, 12, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 150ms ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: var(--shadow-popover);
+      padding: 22px;
+      animation: popIn 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .version-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+    .current-folder-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+    }
+    .modal-field {
+      margin-bottom: 16px;
+    }
+    .modal-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .modal-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-app);
+      font-size: 16px;
+      outline: none;
+    }
+    .modal-input:focus {
+      border-color: var(--text-primary);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .quick-create-folder-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      position: relative;
+    }
+    .color-swatch.active {
+      border-color: var(--text-primary);
+      transform: scale(1.08);
+    }
+
+    .data-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .data-card h4 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .data-card p {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .data-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: popIn 180ms ease;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (min-width: 768px) {
+      .mobile-only { display: none !important; }
+      .docs-waterfall { gap: 16px; }
+      .waterfall-col { gap: 16px; }
+      .docs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .content-scroll { padding: 12px 32px 60px; }
+      .recent-carousel .paper-card { width: 196px; height: 232px; }
+    }
+
+    @media (min-width: 1200px) {
+      .docs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767px) {
+      .desktop-only { display: none !important; }
+      .sidebar { display: none !important; }
+      .mobile-bottom-bar { display: flex; }
+      .content-scroll {
+        padding: 4px 16px calc(104px + var(--safe-bottom));
+      }
+      .editor-pane {
+        padding: 18px 16px 120px;
+      }
+      .editor-title-input {
+        font-size: 24px;
+      }
+      .paper-card-inner {
+        padding: 12px 11px 9px;
+      }
+      .card-action-btn {
+        width: 26px;
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="modal-root"></div>
+  <div id="popover-root"></div>
+  <div id="toast-root" class="toast-container"></div>
+
+  <!-- Hidden File Inputs for Import -->
+  <input type="file" id="import-json-input" accept=".json,application/json" style="display:none">
+  <input type="file" id="import-md-input" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple style="display:none">
+
+  <script>
+    /**
+     * =========================================================================
+     * CRAFTNOTE v2.3 — LOCAL-FIRST NOTEBOOK (Single-File Zero-Dependency)
+     * =========================================================================
+     */
+
+    const APP_VERSION = 'v2.3';
+    const STORAGE_KEY = 'craft_local_notebook_v1';
+
+    const ACCENT_COLORS = [
+      { name: '橙黄', hex: '#D98A2B' },
+      { name: '墨绿', hex: '#2E6B53' },
+      { name: '灰蓝色', hex: '#536D82' },
+      { name: '暗金', hex: '#A68942' },
+      { name: '炭黑', hex: '#2C2B28' }
+    ];
+
+    // =========================================================================
+    // 1. INLINE SVG ICONS
+    // =========================================================================
+    const ICONS = {
+      spaceLogo: `<svg width="28" height="28" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="16" fill="#E8E4D9"/><circle cx="32" cy="32" r="21" fill="#2B3A8C"/><path d="M21 19c5 1 9 5 8 10-1 4-6 5-5 10 1 4 6 6 9 10-8 3-17-1-20-9-3-8 0-17 8-21z" fill="#7BC6A4"/><path d="M43 16c6 4 9 11 8 18-3-2-6-5-7-9-1-4 1-7-1-9z" fill="#7BC6A4"/></svg>`,
+      home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>`,
+      homeFill: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.7L2.6 10.4a1 1 0 0 0 .64 1.77H5v8.08c0 .97.78 1.75 1.75 1.75h3.5v-5.5a1.75 1.75 0 0 1 3.5 0V22h3.5c.97 0 1.75-.78 1.75-1.75v-8.08h1.76a1 1 0 0 0 .64-1.77L12 2.7z"/></svg>`,
+      checkSquare: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.8-5.2"/></svg>`,
+      calendar: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>`,
+      search: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>`,
+      plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      more: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>`,
+      sun: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+      moon: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/></svg>`,
+      back: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+      chevronRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+      doc: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20.5v-15.5A1.5 1.5 0 0 1 6.5 3.5z"/><path d="M9 12h6M9 16h4"/></svg>`,
+      inbox: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l2.2-6.6A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.4L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5z"/><path d="M4 13h5l1.5 2.5h3L15 13h5"/></svg>`,
+      folder: (color = 'currentColor', size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-10z"/></svg>`,
+      star: (size = 19) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2z"/></svg>`,
+      starFill: (size = 19) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#D98A2B" stroke="#D98A2B" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2z"/></svg>`,
+      tag: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>`,
+      sidebar: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>`,
+      waterfall: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="10" rx="2"/><rect x="13.5" y="3.5" width="7" height="6" rx="2"/><rect x="3.5" y="16.5" width="7" height="4" rx="1.5"/><rect x="13.5" y="12.5" width="7" height="8" rx="2"/></svg>`,
+      grid: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>`,
+      list: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="5.5" rx="2"/><rect x="3.5" y="14" width="17" height="5.5" rx="2"/></svg>`,
+      edit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+      trash: (size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>`,
+      download: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`,
+      upload: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`,
+      chart: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`,
+      check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`,
+      close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+      pin: (size = 15) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 4h6l1 6 3 2v2H5v-2l3-2 1-6z"/></svg>`,
+      pinFill: (size = 15) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#D98A2B" stroke="#D98A2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 4h6l1 6 3 2v2H5v-2l3-2 1-6z"/></svg>`,
+      database: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    function getDefaultData() {
+      // Strictly empty initial state (0 docs, 0 custom folders)
+      return {
+        docs: [],
+        folders: [],
+        pinnedTags: [],
+        settings: {
+          theme: 'light',
+          viewStyle: 'waterfall', // 'waterfall' | 'grid' | 'list'
+          sortBy: 'lastViewedAt', // 'lastViewedAt' | 'updatedAt' | 'createdAt' | 'title'
+          editorMode: 'preview',  // 'preview' | 'edit' | 'split'
+          fontSize: 16,           // 13 ~ 26 px
+          sidebarCollapsed: false
+        }
+      };
+    }
+
+    let data = loadData();
+
+    const ui = {
+      view: 'home',
+      prevView: 'home',
+      activeFolderId: null,
+      activeTag: null,
+      activeDocId: null,
+      editorMode: 'preview', // v2.3: opening existing docs defaults to preview
+      searchQuery: '',
+      selectMode: false,
+      selectedDocIds: new Set(),
+      taskFilter: 'open',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: formatDateStr(new Date()),
+      saveStatus: '已保存',
+      pendingJsonImportMode: 'merge',
+      pendingMdImportFolder: '__auto_imported__'
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        return {
+          docs: Array.isArray(parsed.docs) ? parsed.docs : [],
+          folders: Array.isArray(parsed.folders) ? parsed.folders : [],
+          pinnedTags: Array.isArray(parsed.pinnedTags) ? parsed.pinnedTags : [],
+          settings: Object.assign(getDefaultData().settings, parsed.settings || {})
+        };
+      } catch (e) {
+        console.error('Failed to load localStorage:', e);
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('本地存储空间不足，建议导出 JSON 备份');
+      }
+    }
+
+    function applyTheme() {
+      const theme = data.settings.theme || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#141412' : '#F6F5F0');
+    }
+
+    function applyFontSize() {
+      const size = Math.min(26, Math.max(13, Number(data.settings.fontSize) || 16));
+      data.settings.fontSize = size;
+      document.documentElement.style.setProperty('--doc-font-size', `${size}px`);
+    }
+
+    // =========================================================================
+    // 3. UTILITIES
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const now = new Date();
+      const diff = (now - d) / 1000;
+      if (diff < 60) return '刚刚';
+      if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+      if (diff < 86400 && d.getDate() === now.getDate()) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function countWords(text = '') {
+      return text.replace(/\s+/g, '').length;
+    }
+
+    function getStorageSizeKB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        return ((raw.length * 2) / 1024).toFixed(1);
+      } catch {
+        return '0.0';
+      }
+    }
+
+    function extractInlineTags(content = '') {
+      const tags = new Set();
+      const stripped = content.replace(/```[\s\S]*?```/g, '').replace(/`[^`]+`/g, '');
+      const regex = /(?:^|[\s(（【])#([\u4e00-\u9fa5A-Za-z0-9_\-]{1,24})/g;
+      let match;
+      while ((match = regex.exec(stripped)) !== null) {
+        if (!/^[0-9a-fA-F]{3,6}$/.test(match[1])) {
+          tags.add(match[1]);
+        }
+      }
+      return Array.from(tags);
+    }
+
+    function getDocAllTags(doc) {
+      const set = new Set([...(doc.tags || []), ...extractInlineTags(doc.content || '')]);
+      return Array.from(set);
+    }
+
+    function getAllWorkspaceTags() {
+      const counts = {};
+      data.docs.forEach(doc => {
+        getDocAllTags(doc).forEach(t => {
+          counts[t] = (counts[t] || 0) + 1;
+        });
+      });
+      return Object.entries(counts)
+        .map(([name, count]) => ({ name, count, pinned: data.pinnedTags.includes(name) }))
+        .sort((a, b) => (b.pinned - a.pinned) || (b.count - a.count) || a.name.localeCompare(b.name, 'zh-CN'));
+    }
+
+    function showToast(message) {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 200ms ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    function getWaterfallColCount() {
+      const w = window.innerWidth;
+      if (w >= 1200) return 4;
+      if (w >= 768) return 3;
+      return 2;
+    }
+
+    // =========================================================================
+    // 4. MARKDOWN RENDERER & GEMINI/AI TABLE NORMALIZER (v2.0)
+    // =========================================================================
+    function normalizeMarkdownTables(md = '') {
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      const result = [];
+      let inCodeBlock = false;
+      let inTable = false;
+      let colCount = 0;
+      let hasOuterPipes = true;
+      let buffer = '';
+      let blankStreak = 0;
+
+      const isTableSep = (str) => /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(str);
+      const countPipes = (str) => (str.replace(/\\\|/g, '').match(/\|/g) || []).length;
+      const isBlockBoundary = (str) => /^(#{1,6}\s|>\s?|```|[-*+]\s|\d+\.\s|(-{3,}|\*{3,}|_{3,})$)/.test(str);
+
+      const flushBuffer = () => {
+        if (buffer) {
+          result.push(buffer);
+          buffer = '';
+        }
+      };
+
+      const isRowComplete = (str) => {
+        const pipes = countPipes(str);
+        if (str.startsWith('|')) {
+          return pipes >= colCount + 1 && str.endsWith('|');
+        }
+        return !hasOuterPipes && pipes >= colCount - 1;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (/^```/.test(trimmed)) {
+          flushBuffer();
+          inTable = false;
+          inCodeBlock = !inCodeBlock;
+          result.push(line);
+          continue;
+        }
+
+        if (inCodeBlock) {
+          result.push(line);
+          continue;
+        }
+
+        if (!inTable && trimmed.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+          const sepTrimmed = lines[i + 1].trim();
+          colCount = sepTrimmed.replace(/^\|/, '').replace(/\|$/, '').split('|').length;
+          hasOuterPipes = trimmed.startsWith('|') && trimmed.endsWith('|');
+          result.push(line);
+          result.push(lines[i + 1]);
+          i++;
+          inTable = true;
+          buffer = '';
+          blankStreak = 0;
+          continue;
+        }
+
+        if (inTable) {
+          if (trimmed === '') {
+            blankStreak++;
+            if (!buffer) {
+              inTable = false;
+              result.push(line);
+              continue;
+            }
+            if (blankStreak >= 2) {
+              flushBuffer();
+              inTable = false;
+              result.push('');
+              continue;
+            }
+            continue;
+          }
+
+          blankStreak = 0;
+
+          if (!buffer && !trimmed.includes('|') && isBlockBoundary(trimmed)) {
+            inTable = false;
+            result.push(line);
+            continue;
+          }
+
+          if (buffer && !buffer.startsWith('|') && countPipes(buffer) >= colCount - 1 && (trimmed.includes('|') || isBlockBoundary(trimmed))) {
+            flushBuffer();
+            if (!trimmed.includes('|') && isBlockBoundary(trimmed)) {
+              inTable = false;
+              result.push(line);
+              continue;
+            }
+          }
+
+          if (!buffer) {
+            buffer = trimmed;
+          } else if (trimmed === '|' || trimmed.startsWith('|')) {
+            buffer += trimmed;
+          } else if (buffer.endsWith('|')) {
+            buffer += ' ' + trimmed;
+          } else {
+            const hasTrailBr = /<br\s*\/?>$/i.test(buffer);
+            const hasLeadBr = /^<br\s*\/?>/i.test(trimmed);
+            buffer += (hasTrailBr || hasLeadBr ? '' : '<br>') + trimmed;
+          }
+
+          if (isRowComplete(buffer)) {
+            flushBuffer();
+          }
+        } else {
+          result.push(line);
+        }
+      }
+
+      flushBuffer();
+      return result.join('\n');
+    }
+
+    function formatInlineMd(text) {
+      let s = escapeHtml(text);
+      const codes = [];
+      s = s.replace(/`([^`]+)`/g, (_, code) => {
+        codes.push(`<code>${code}</code>`);
+        return `\u0000CODE${codes.length - 1}\u0000`;
+      });
+      // Restore safe <br> line breaks and collapse duplicates
+      s = s.replace(/(?:&lt;br\s*\/?&gt;\s*)+/gi, '<br>');
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[\s(（【])#([\u4e00-\u9fa5A-Za-z0-9_\-]{1,24})/g, (m, pre, tag) => {
+        if (/^[0-9a-fA-F]{3,6}$/.test(tag)) return m;
+        return `${pre}<span class="inline-tag-badge">#${tag}</span>`;
+      });
+      s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codes[Number(i)]);
+      return s;
+    }
+
+    function renderMarkdown(md = '', docId = null) {
+      if (!md.trim()) {
+        return `<p style="color:var(--text-faint);">暂无内容，切换到编辑模式开始书写...</p>`;
+      }
+      const normalized = normalizeMarkdownTables(md);
+      const lines = normalized.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        if (/^```/.test(line.trim())) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !/^```/.test(lines[i].trim())) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          html += `<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`;
+          continue;
+        }
+
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(line.trim())) {
+          html += `<hr>`;
+          i++;
+          continue;
+        }
+
+        const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const level = hMatch[1].length;
+          html += `<h${level}>${formatInlineMd(hMatch[2])}</h${level}>`;
+          i++;
+          continue;
+        }
+
+        if (/^>\s?/.test(line)) {
+          const qLines = [];
+          while (i < lines.length && /^>\s?/.test(lines[i])) {
+            qLines.push(lines[i].replace(/^>\s?/, ''));
+            i++;
+          }
+          html += `<blockquote>${qLines.map(l => `<p>${formatInlineMd(l)}</p>`).join('')}</blockquote>`;
+          continue;
+        }
+
+        if (line.includes('|') && i + 1 < lines.length && /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(lines[i + 1])) {
+          const parseRow = (r) => {
+            const escaped = r.trim().replace(/^\|/, '').replace(/\|$/, '').replace(/\\\|/g, '\u0000PIPE\u0000');
+            return escaped.split('|').map(c => c.replace(/\u0000PIPE\u0000/g, '|').trim());
+          };
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html += `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${formatInlineMd(h)}</th>`).join('')}</tr></thead><tbody>`;
+          rows.forEach(row => {
+            html += `<tr>${headers.map((_, idx) => `<td>${formatInlineMd(row[idx] || '')}</td>`).join('')}</tr>`;
+          });
+          html += `</tbody></table></div>`;
+          continue;
+        }
+
+        if (/^\s*[-*+]\s+/.test(line)) {
+          html += `<ul>`;
+          while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            const taskMatch = lines[i].match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)$/);
+            if (taskMatch) {
+              const checked = taskMatch[1].toLowerCase() === 'x';
+              const text = taskMatch[2];
+              html += `<li class="md-task-item ${checked ? 'done' : ''}">
+                <input type="checkbox" class="md-task-checkbox" ${checked ? 'checked' : ''} data-doc-id="${escapeHtml(docId || '')}" data-line-index="${i}">
+                <span class="md-task-text">${formatInlineMd(text)}</span>
+              </li>`;
+            } else {
+              const text = lines[i].replace(/^\s*[-*+]\s+/, '');
+              html += `<li>${formatInlineMd(text)}</li>`;
+            }
+            i++;
+          }
+          html += `</ul>`;
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          html += `<ol>`;
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            const text = lines[i].replace(/^\s*\d+\.\s+/, '');
+            html += `<li>${formatInlineMd(text)}</li>`;
+            i++;
+          }
+          html += `</ol>`;
+          continue;
+        }
+
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^(#{1,4}\s|>\s?|\s*[-*+]\s|\s*\d+\.\s|```|(-{3,}|\*{3,}|_{3,})$)/.test(lines[i])
+        ) {
+          pLines.push(lines[i]);
+          i++;
+        }
+        html += `<p>${pLines.map(formatInlineMd).join('<br>')}</p>`;
+      }
+
+      return html;
+    }
+
+    function renderMiniPreview(md = '') {
+      if (!md.trim()) return `<p style="color:var(--text-faint);">空白文档</p>`;
+      const snippet = normalizeMarkdownTables(md).split('\n').slice(0, 12).join('\n');
+      return renderMarkdown(snippet, null).replace(/<input[^>]*>/g, '☐ ');
+    }
+
+    // Smart HTML-to-Markdown Converter for Pasting AI / Gemini Tables
+    function convertHtmlCellToMd(node) {
+      const walk = (el) => {
+        if (el.nodeType === 3) return el.textContent.replace(/\r?\n/g, ' ');
+        if (el.nodeType !== 1) return '';
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'br') return '<br>';
+        const inner = Array.from(el.childNodes).map(walk).join('');
+        if (tag === 'strong' || tag === 'b') return inner.trim() ? `**${inner.trim()}**` : '';
+        if (tag === 'em' || tag === 'i') return inner.trim() ? `*${inner.trim()}*` : '';
+        if (tag === 'code') return inner.trim() ? `\`${inner.trim()}\`` : '';
+        if (tag === 'a') {
+          const href = el.getAttribute('href') || '';
+          return href.startsWith('http') ? `[${inner.trim()}](${href})` : inner;
+        }
+        if (tag === 'p' || tag === 'div' || tag === 'li') {
+          return inner.trim() ? `${inner.trim()}<br>` : '';
+        }
+        return inner;
+      };
+      return Array.from(node.childNodes)
+        .map(walk)
+        .join('')
+        .replace(/\|/g, '\\|')
+        .replace(/(?:<br>\s*)+/gi, '<br>')
+        .replace(/^(?:<br>)+|(?:<br>)+$/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function convertHtmlTableToMd(tableEl) {
+      const trList = Array.from(tableEl.querySelectorAll('tr'));
+      if (!trList.length) return '';
+      const matrix = trList
+        .map(tr => Array.from(tr.children)
+          .filter(c => c.tagName === 'TH' || c.tagName === 'TD')
+          .map(convertHtmlCellToMd))
+        .filter(r => r.length > 0);
+      if (!matrix.length) return '';
+
+      const colCount = Math.max(...matrix.map(r => r.length));
+      const padRow = (r) => Array.from({ length: colCount }, (_, idx) => r[idx] || '');
+      const header = padRow(matrix[0]);
+      const sep = Array.from({ length: colCount }, () => '---');
+      const body = matrix.slice(1).map(padRow);
+
+      return [
+        `| ${header.join(' | ')} |`,
+        `| ${sep.join(' | ')} |`,
+        ...body.map(r => `| ${r.join(' | ')} |`)
+      ].join('\n');
+    }
+
+    function convertClipboardHtmlToMd(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const walkBlock = (node) => {
+        if (node.nodeType === 3) return node.textContent;
+        if (node.nodeType !== 1) return '';
+        const tag = node.tagName.toLowerCase();
+        if (tag === 'style' || tag === 'script' || tag === 'meta' || tag === 'link') return '';
+        if (tag === 'table') return `\n\n${convertHtmlTableToMd(node)}\n\n`;
+        if (tag === 'br') return '\n';
+        if (tag === 'hr') return '\n---\n';
+        if (tag === 'pre') return `\n\`\`\`\n${node.textContent.trim()}\n\`\`\`\n`;
+        if (tag === 'code') return `\`${node.textContent}\``;
+        if (tag === 'strong' || tag === 'b') {
+          const t = Array.from(node.childNodes).map(walkBlock).join('').trim();
+          return t ? `**${t}**` : '';
+        }
+        if (tag === 'em' || tag === 'i') {
+          const t = Array.from(node.childNodes).map(walkBlock).join('').trim();
+          return t ? `*${t}*` : '';
+        }
+        if (/^h[1-4]$/.test(tag)) {
+          const level = Number(tag[1]);
+          const t = Array.from(node.childNodes).map(walkBlock).join('').trim();
+          return t ? `\n${'#'.repeat(level)} ${t}\n\n` : '';
+        }
+        if (tag === 'blockquote') {
+          const t = Array.from(node.childNodes).map(walkBlock).join('').trim();
+          return t ? `\n${t.split('\n').map(l => `> ${l}`).join('\n')}\n\n` : '';
+        }
+        if (tag === 'li') {
+          const t = Array.from(node.childNodes).map(walkBlock).join('').trim();
+          return t ? `- ${t}\n` : '';
+        }
+        if (tag === 'ul' || tag === 'ol') {
+          return `\n${Array.from(node.childNodes).map(walkBlock).join('')}\n`;
+        }
+        if (tag === 'p' || tag === 'div' || tag === 'section' || tag === 'article') {
+          const inner = Array.from(node.childNodes).map(walkBlock).join('');
+          return inner.trim() ? `${inner.trim()}\n\n` : '';
+        }
+        return Array.from(node.childNodes).map(walkBlock).join('');
+      };
+
+      return Array.from(doc.body.childNodes)
+        .map(walkBlock)
+        .join('')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    // =========================================================================
+    // 5. DOCUMENT & FOLDER OPERATIONS
+    // =========================================================================
+    function createDoc({ title = '', content = '', folderId = null, dailyDate = null } = {}) {
+      const now = Date.now();
+      const targetFolder = folderId || (ui.view === 'folder' && ui.activeFolderId ? ui.activeFolderId : 'unsorted');
+      const doc = {
+        id: uid('doc'),
+        title,
+        content,
+        folderId: targetFolder,
+        starred: false,
+        pinned: false,
+        tags: ui.view === 'tag' && ui.activeTag ? [ui.activeTag] : [],
+        dailyDate,
+        createdAt: now,
+        updatedAt: now,
+        lastViewedAt: now
+      };
+      data.docs.unshift(doc);
+      saveData();
+      // Newly created blank doc opens in edit mode for immediate typing
+      openDoc(doc.id, { defaultMode: 'edit' });
+      return doc;
+    }
+
+    function openDoc(docId, { defaultMode = 'preview' } = {}) {
+      const doc = data.docs.find(d => d.id === docId);
+      if (!doc) return;
+      doc.lastViewedAt = Date.now();
+      saveData();
+      if (ui.view !== 'editor') ui.prevView = ui.view;
+      ui.activeDocId = docId;
+      ui.editorMode = defaultMode;
+      ui.view = 'editor';
+      ui.selectMode = false;
+      ui.selectedDocIds.clear();
+      render();
+    }
+
+    function toggleDocPin(docId) {
+      const doc = data.docs.find(d => d.id === docId);
+      if (!doc) return;
+      doc.pinned = !doc.pinned;
+      saveData();
+      showToast(doc.pinned ? '已置顶文档' : '已取消置顶');
+      render();
+    }
+
+    function toggleDocStar(docId) {
+      const doc = data.docs.find(d => d.id === docId);
+      if (!doc) return;
+      doc.starred = !doc.starred;
+      saveData();
+      showToast(doc.starred ? '已添加到收藏' : '已取消收藏');
+      render();
+    }
+
+    function confirmDeleteDoc(docId) {
+      const doc = data.docs.find(d => d.id === docId);
+      if (!doc) return;
+      openConfirmModal({
+        title: '删除文档',
+        message: `确定要永久删除「${doc.title || '无标题文档'}」吗？此操作无法撤销。`,
+        confirmText: '确认删除',
+        danger: true,
+        onConfirm: () => deleteDocs([doc.id])
+      });
+    }
+
+    function deleteDocs(ids) {
+      const idSet = new Set(ids);
+      data.docs = data.docs.filter(d => !idSet.has(d.id));
+      saveData();
+      if (ui.activeDocId && idSet.has(ui.activeDocId)) {
+        ui.activeDocId = null;
+        ui.view = ui.prevView || 'home';
+      }
+      ui.selectedDocIds.clear();
+      ui.selectMode = false;
+      showToast(`已删除 ${ids.length} 篇文档`);
+      render();
+    }
+
+    function toggleTaskLine(docId, lineIndex) {
+      const doc = data.docs.find(d => d.id === docId);
+      if (!doc) return;
+      const lines = doc.content.split('\n');
+      if (lineIndex < 0 || lineIndex >= lines.length) return;
+      const line = lines[lineIndex];
+      if (/^(\s*[-*+]\s+\[)([ xX])(\])/.test(line)) {
+        lines[lineIndex] = line.replace(/^(\s*[-*+]\s+\[)([ xX])(\])/, (_, a, state, c) => {
+          return a + (state.toLowerCase() === 'x' ? ' ' : 'x') + c;
+        });
+        doc.content = lines.join('\n');
+        doc.updatedAt = Date.now();
+        saveData();
+        render();
+      }
+    }
+
+    function openOrCreateDailyNote(dateStr) {
+      let doc = data.docs.find(d => d.dailyDate === dateStr || d.title === dateStr);
+      if (doc) {
+        openDoc(doc.id);
+      } else {
+        createDoc({
+          title: dateStr,
+          content: `## 今日计划\n- [ ] \n\n## 随手记录\n`,
+          folderId: 'unsorted',
+          dailyDate: dateStr
+        });
+      }
+    }
+
+    function quickAddTask(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const todayStr = formatDateStr(new Date());
+      let doc = data.docs.find(d => d.dailyDate === todayStr || d.title === todayStr);
+      if (!doc) {
+        const now = Date.now();
+        doc = {
+          id: uid('doc'),
+          title: todayStr,
+          content: `- [ ] ${trimmed}`,
+          folderId: 'unsorted',
+          starred: false,
+          tags: [],
+          dailyDate: todayStr,
+          createdAt: now,
+          updatedAt: now,
+          lastViewedAt: now
+        };
+        data.docs.unshift(doc);
+      } else {
+        doc.content = (doc.content ? doc.content + '\n' : '') + `- [ ] ${trimmed}`;
+        doc.updatedAt = Date.now();
+      }
+      saveData();
+      showToast('已添加到今日待办');
+      render();
+    }
+
+    function getFilteredDocs() {
+      let list = [...data.docs];
+      if (ui.view === 'starred') {
+        list = list.filter(d => d.starred);
+      } else if (ui.view === 'folder') {
+        list = list.filter(d => (d.folderId || 'unsorted') === ui.activeFolderId);
+      } else if (ui.view === 'tag') {
+        list = list.filter(d => getDocAllTags(d).includes(ui.activeTag));
+      }
+
+      if (ui.searchQuery.trim()) {
+        const q = ui.searchQuery.trim().toLowerCase();
+        list = list.filter(d =>
+          (d.title || '').toLowerCase().includes(q) ||
+          (d.content || '').toLowerCase().includes(q) ||
+          getDocAllTags(d).some(t => t.toLowerCase().includes(q))
+        );
+      }
+
+      const sortBy = data.settings.sortBy || 'lastViewedAt';
+      list.sort((a, b) => {
+        const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+        if (pinDiff !== 0) return pinDiff;
+        if (sortBy === 'title') {
+          return (a.title || '无标题').localeCompare(b.title || '无标题', 'zh-CN');
+        }
+        return (b[sortBy] || 0) - (a[sortBy] || 0);
+      });
+      return list;
+    }
+
+    function getFolderName(folderId) {
+      if (!folderId || folderId === 'unsorted') return '未分类';
+      const f = data.folders.find(x => x.id === folderId);
+      return f ? f.name : '未分类';
+    }
+
+    function getFolderDocCount(folderId) {
+      return data.docs.filter(d => (d.folderId || 'unsorted') === folderId).length;
+    }
+
+    // =========================================================================
+    // 6. IMPORT & EXPORT ENGINE
+    // =========================================================================
+    function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportJsonBackup() {
+      const dateStr = formatDateStr(new Date()).replace(/-/g, '');
+      const payload = {
+        app: 'craft-local-notebook',
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        data
+      };
+      downloadFile(`craftnote-backup-${dateStr}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('已导出 JSON 完整备份');
+    }
+
+    function exportAllMarkdown() {
+      if (data.docs.length === 0) {
+        showToast('当前没有可导出的文档');
+        return;
+      }
+      const dateStr = formatDateStr(new Date()).replace(/-/g, '');
+      const sections = data.docs.map(doc => {
+        const folder = getFolderName(doc.folderId);
+        const tags = getDocAllTags(doc).map(t => `#${t}`).join(' ');
+        return `# ${doc.title || '无标题文档'}\n\n> 文件夹：${folder}${tags ? ' | 标签：' + tags : ''}\n\n${doc.content || ''}`;
+      });
+      downloadFile(`craftnote-all-${dateStr}.md`, sections.join('\n\n---\n\n'), 'text/markdown;charset=utf-8');
+      showToast(`已导出 ${data.docs.length} 篇文档合集`);
+    }
+
+    function exportSingleDocMd(doc) {
+      if (!doc) return;
+      const safeName = (doc.title || '无标题文档').replace(/[\\/:*?"<>|]/g, '_');
+      const content = `# ${doc.title || '无标题文档'}\n\n${doc.content || ''}`;
+      downloadFile(`${safeName}.md`, content, 'text/markdown;charset=utf-8');
+      showToast('已导出 Markdown 文档');
+    }
+
+    function triggerJsonImport(mode) {
+      ui.pendingJsonImportMode = mode;
+      const input = document.getElementById('import-json-input');
+      input.value = '';
+      input.click();
+    }
+
+    function triggerMdImport(targetFolderId) {
+      ui.pendingMdImportFolder = targetFolderId;
+      const input = document.getElementById('import-md-input');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = parsed.data ? parsed.data : parsed;
+          if (!Array.isArray(imported.docs)) {
+            showToast('无效的备份文件格式');
+            return;
+          }
+          if (ui.pendingJsonImportMode === 'overwrite') {
+            data = {
+              docs: imported.docs || [],
+              folders: imported.folders || [],
+              pinnedTags: imported.pinnedTags || [],
+              settings: Object.assign(getDefaultData().settings, imported.settings || {})
+            };
+            showToast(`已覆盖恢复 ${data.docs.length} 篇文档`);
+          } else {
+            const existingFolderIds = new Set(data.folders.map(f => f.id));
+            (imported.folders || []).forEach(f => {
+              if (!existingFolderIds.has(f.id)) data.folders.push(f);
+            });
+            const existingDocIds = new Set(data.docs.map(d => d.id));
+            let added = 0;
+            (imported.docs || []).forEach(d => {
+              if (!existingDocIds.has(d.id)) {
+                data.docs.push(d);
+                added++;
+              } else {
+                const clone = { ...d, id: uid('doc') };
+                data.docs.push(clone);
+                added++;
+              }
+            });
+            (imported.pinnedTags || []).forEach(t => {
+              if (!data.pinnedTags.includes(t)) data.pinnedTags.push(t);
+            });
+            showToast(`已合并导入 ${added} 篇文档`);
+          }
+          saveData();
+          applyTheme();
+          applyFontSize();
+          closeModal();
+          render();
+        } catch (err) {
+          showToast('JSON 解析失败，请检查文件');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('import-md-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let folderId = ui.pendingMdImportFolder || 'unsorted';
+      if (folderId === '__auto_imported__') {
+        let importedFolder = data.folders.find(f => f.name === '导入的笔记');
+        if (!importedFolder) {
+          importedFolder = { id: uid('fld'), name: '导入的笔记', color: '#536D82', starred: false, createdAt: Date.now() };
+          data.folders.push(importedFolder);
+        }
+        folderId = importedFolder.id;
+      }
+
+      const now = Date.now();
+      for (const file of files) {
+        const text = await file.text();
+        const title = file.name.replace(/\.(md|markdown|txt)$/i, '');
+        data.docs.unshift({
+          id: uid('doc'),
+          title,
+          content: text,
+          folderId,
+          starred: false,
+          pinned: false,
+          tags: [],
+          dailyDate: /^\d{4}-\d{2}-\d{2}$/.test(title) ? title : null,
+          createdAt: now,
+          updatedAt: now,
+          lastViewedAt: now
+        });
+      }
+      saveData();
+      closeModal();
+      showToast(`已导入 ${files.length} 个 Markdown 文件`);
+      render();
+    });
+
+    // =========================================================================
+    // 7. MODALS & POPOVERS (Zero native alert/confirm)
+    // =========================================================================
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function closePopover() {
+      document.getElementById('popover-root').innerHTML = '';
+    }
+
+    function openConfirmModal({ title, message, confirmText = '确认', danger = false, onConfirm }) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="max-width:400px;">
+            <div class="modal-header">
+              <h3 class="modal-title">${escapeHtml(title)}</h3>
+              <button class="glass-icon-btn" onclick="closeModal()">${ICONS.close}</button>
+            </div>
+            <p style="margin:0;color:var(--text-secondary);font-size:14.5px;line-height:1.6;">${escapeHtml(message)}</p>
+            <div class="modal-actions">
+              <button class="btn-secondary" onclick="closeModal()">取消</button>
+              <button id="confirm-ok-btn" class="${danger ? 'btn-danger' : 'btn-primary'}">${escapeHtml(confirmText)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function openFolderModal(editingFolder = null) {
+      let selectedColor = editingFolder ? editingFolder.color : ACCENT_COLORS[0].hex;
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3 class="modal-title">${editingFolder ? '编辑文件夹' : '新建文件夹'}</h3>
+              <button class="glass-icon-btn" onclick="closeModal()">${ICONS.close}</button>
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">文件夹名称</label>
+              <input id="folder-name-input" class="modal-input" type="text" placeholder="例如：读书笔记、工作项目..." value="${escapeHtml(editingFolder ? editingFolder.name : '')}" maxlength="32">
+            </div>
+            <div class="modal-field">
+              <label class="modal-label">主题色调</label>
+              <div class="color-swatches" id="folder-color-swatches">
+                ${ACCENT_COLORS.map(c => `
+                  <button type="button" class="color-swatch ${c.hex === selectedColor ? 'active' : ''}" data-hex="${c.hex}" title="${c.name}" style="background:${c.hex};"></button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="modal-actions" style="justify-content:space-between;">
+              <div>
+                ${editingFolder ? `<button type="button" id="delete-folder-btn" class="btn-danger">${ICONS.trash()} 删除文件夹</button>` : ''}
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+                <button type="button" id="save-folder-btn" class="btn-primary">保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const input = document.getElementById('folder-name-input');
+      setTimeout(() => input.focus(), 50);
+
+      document.querySelectorAll('#folder-color-swatches .color-swatch').forEach(btn => {
+        btn.onclick = () => {
+          selectedColor = btn.dataset.hex;
+          document.querySelectorAll('#folder-color-swatches .color-swatch').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+      });
+
+      const saveAction = () => {
+        const name = input.value.trim();
+        if (!name) {
+          showToast('请输入文件夹名称');
+          return;
+        }
+        if (editingFolder) {
+          editingFolder.name = name;
+          editingFolder.color = selectedColor;
+          showToast('已更新文件夹');
+        } else {
+          data.folders.push({
+            id: uid('fld'),
+            name,
+            color: selectedColor,
+            starred: false,
+            createdAt: Date.now()
+          });
+          showToast('已创建文件夹');
+        }
+        saveData();
+        closeModal();
+        render();
+      };
+
+      document.getElementById('save-folder-btn').onclick = saveAction;
+      input.onkeydown = (e) => { if (e.key === 'Enter') saveAction(); };
+
+      if (editingFolder) {
+        document.getElementById('delete-folder-btn').onclick = () => {
+          openConfirmModal({
+            title: '删除文件夹',
+            message: `确定删除「${editingFolder.name}」吗？其中的文档不会被删除，将自动移至「未分类」。`,
+            confirmText: '确认删除',
+            danger: true,
+            onConfirm: () => {
+              data.docs.forEach(d => { if (d.folderId === editingFolder.id) d.folderId = 'unsorted'; });
+              data.folders = data.folders.filter(f => f.id !== editingFolder.id);
+              if (ui.activeFolderId === editingFolder.id) {
+                ui.view = 'home';
+                ui.activeFolderId = null;
+              }
+              saveData();
+              showToast('文件夹已删除');
+              render();
+            }
+          });
+        };
+      }
+    }
+
+    // v2.2 Enhanced Move Modal: highlights current folder & supports inline new folder creation
+    function openMoveFolderModal(docIds) {
+      const singleDoc = docIds.length === 1 ? data.docs.find(d => d.id === docIds[0]) : null;
+      const currentFolderId = singleDoc ? (singleDoc.folderId || 'unsorted') : null;
+      const headerTitle = singleDoc
+        ? `移动「${(singleDoc.title || '无标题文档').slice(0, 14)}${(singleDoc.title || '').length > 14 ? '…' : ''}」到...`
+        : `移动 ${docIds.length} 篇文档到...`;
+
+      const moveToTarget = (targetFolderId) => {
+        const idSet = new Set(docIds);
+        data.docs.forEach(d => {
+          if (idSet.has(d.id)) {
+            d.folderId = targetFolderId;
+            d.updatedAt = Date.now();
+          }
+        });
+        saveData();
+        ui.selectMode = false;
+        ui.selectedDocIds.clear();
+        closeModal();
+        showToast(`已移动到「${getFolderName(targetFolderId)}」`);
+        render();
+      };
+
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="max-width:420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">${escapeHtml(headerTitle)}</h3>
+              <button class="glass-icon-btn" onclick="closeModal()">${ICONS.close}</button>
+            </div>
+            <div class="craft-list" style="max-height:46vh;overflow-y:auto;">
+              <div class="craft-list-row" data-move-target="unsorted">
+                <span class="craft-list-row-icon">${ICONS.inbox}</span>
+                <span class="craft-list-row-title">未分类</span>
+                ${currentFolderId === 'unsorted' ? `<span class="current-folder-badge">当前所在</span>` : ''}
+              </div>
+              ${data.folders.map(f => `
+                <div class="craft-list-row" data-move-target="${f.id}">
+                  <span class="craft-list-row-icon">${ICONS.folder(f.color)}</span>
+                  <span class="craft-list-row-title">${escapeHtml(f.name)}</span>
+                  ${currentFolderId === f.id ? `<span class="current-folder-badge">当前所在</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="quick-create-folder-row">
+              <input id="quick-move-folder-input" class="modal-input" style="height:40px;font-size:14px;" type="text" placeholder="输入新文件夹名并直接移入..." maxlength="32">
+              <button id="quick-move-folder-btn" class="btn-primary" style="height:40px;padding:0 14px;font-size:13.5px;">新建并移入</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('[data-move-target]').forEach(row => {
+        row.onclick = () => moveToTarget(row.dataset.moveTarget);
+      });
+
+      const quickInput = document.getElementById('quick-move-folder-input');
+      const quickBtn = document.getElementById('quick-move-folder-btn');
+      const createAndMove = () => {
+        const name = quickInput.value.trim();
+        if (!name) {
+          showToast('请输入新文件夹名称');
+          quickInput.focus();
+          return;
+        }
+        const newFolder = {
+          id: uid('fld'),
+          name,
+          color: ACCENT_COLORS[data.folders.length % ACCENT_COLORS.length].hex,
+          starred: false,
+          createdAt: Date.now()
+        };
+        data.folders.push(newFolder);
+        moveToTarget(newFolder.id);
+      };
+      quickBtn.onclick = createAndMove;
+      quickInput.onkeydown = (e) => { if (e.key === 'Enter') createAndMove(); };
+    }
+
+    function openDataModal() {
+      const totalWords = data.docs.reduce((sum, d) => sum + countWords((d.title || '') + (d.content || '')), 0);
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3 class="modal-title">本地存储与导入导出 <span class="version-badge">${APP_VERSION}</span></h3>
+              <button class="glass-icon-btn" onclick="closeModal()">${ICONS.close}</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+              <div class="data-card" style="margin:0;text-align:center;">
+                <div style="font-size:20px;font-weight:800;">${data.docs.length}</div>
+                <div style="font-size:12px;color:var(--text-muted);">文档总数</div>
+              </div>
+              <div class="data-card" style="margin:0;text-align:center;">
+                <div style="font-size:20px;font-weight:800;">${totalWords}</div>
+                <div style="font-size:12px;color:var(--text-muted);">总字数</div>
+              </div>
+              <div class="data-card" style="margin:0;text-align:center;">
+                <div style="font-size:20px;font-weight:800;">${getStorageSizeKB()} KB</div>
+                <div style="font-size:12px;color:var(--text-muted);">本地占用</div>
+              </div>
+            </div>
+
+            <div class="data-card">
+              <h4>JSON 完整备份与恢复</h4>
+              <p>包含全部文档、文件夹、收藏与固定标签，适合跨设备迁移或定期本地存档。</p>
+              <div class="data-btn-row">
+                <button class="btn-secondary" onclick="exportJsonBackup()">${ICONS.download} 导出 JSON 备份</button>
+                <button class="btn-secondary" onclick="triggerJsonImport('merge')">${ICONS.upload} 合并导入</button>
+                <button class="btn-secondary" onclick="triggerJsonImport('overwrite')">${ICONS.upload} 覆盖恢复</button>
+              </div>
+            </div>
+
+            <div class="data-card">
+              <h4>Markdown 文件导入与导出</h4>
+              <p>支持批量选择多个 .md / .txt 文件直接导入笔记本，或将全部文档导出为合集。</p>
+              <div class="modal-field" style="margin-bottom:10px;">
+                <select id="md-import-folder-select" class="folder-select" style="width:100%;height:36px;">
+                  <option value="__auto_imported__">导入到：导入的笔记（自动创建）</option>
+                  <option value="unsorted">导入到：未分类</option>
+                  ${data.folders.map(f => `<option value="${f.id}">导入到：${escapeHtml(f.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="data-btn-row">
+                <button class="btn-secondary" id="btn-import-md">${ICONS.upload} 导入 .md 文件</button>
+                <button class="btn-secondary" onclick="exportAllMarkdown()">${ICONS.download} 导出全部为 .md</button>
+              </div>
+            </div>
+
+            <div class="data-card" style="border-color:rgba(217,56,56,0.25);">
+              <h4 style="color:var(--accent-danger);">危险操作</h4>
+              <p>清空浏览器本地保存的所有文档、文件夹和设置，操作前请务必先导出备份。</p>
+              <button class="btn-danger" id="btn-clear-all-data">${ICONS.trash()} 清空所有本地数据</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-import-md').onclick = () => {
+        const target = document.getElementById('md-import-folder-select').value;
+        triggerMdImport(target);
+      };
+
+      document.getElementById('btn-clear-all-data').onclick = () => {
+        openConfirmModal({
+          title: '清空所有本地数据',
+          message: '此操作将永久清除本地保存的所有文档和文件夹，且无法撤销。确定继续吗？',
+          confirmText: '确认清空',
+          danger: true,
+          onConfirm: () => {
+            data = getDefaultData();
+            saveData();
+            applyTheme();
+            applyFontSize();
+            ui.view = 'home';
+            ui.activeDocId = null;
+            ui.activeFolderId = null;
+            showToast('已清空所有本地数据');
+            render();
+          }
+        });
+      };
+    }
+
+    function openStatsModal() {
+      const docs = (ui.view === 'folder' || ui.view === 'tag' || ui.view === 'starred') ? getFilteredDocs() : data.docs;
+      const words = docs.reduce((s, d) => s + countWords((d.title || '') + (d.content || '')), 0);
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card" style="max-width:380px;">
+            <div class="modal-header">
+              <h3 class="modal-title">空间统计 <span class="version-badge">${APP_VERSION}</span></h3>
+              <button class="glass-icon-btn" onclick="closeModal()">${ICONS.close}</button>
+            </div>
+            <div class="craft-list">
+              <div class="craft-list-row" style="cursor:default;"><span class="craft-list-row-title">当前版本</span><strong>CraftNote ${APP_VERSION}</strong></div>
+              <div class="craft-list-row" style="cursor:default;"><span class="craft-list-row-title">当前视图文档数</span><strong>${docs.length} 篇</strong></div>
+              <div class="craft-list-row" style="cursor:default;"><span class="craft-list-row-title">当前视图总字数</span><strong>${words.toLocaleString()} 字</strong></div>
+              <div class="craft-list-row" style="cursor:default;"><span class="craft-list-row-title">自定义文件夹</span><strong>${data.folders.length} 个</strong></div>
+              <div class="craft-list-row" style="cursor:default;"><span class="craft-list-row-title">本地存储占用</span><strong>${getStorageSizeKB()} KB</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openGlobalSearchModal() {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()" style="align-items:flex-start;padding-top:10vh;">
+          <div class="modal-card" style="max-width:540px;padding:16px;">
+            <div class="search-bar-wrap" style="margin-bottom:12px;">
+              ${ICONS.search}
+              <input id="global-search-input" class="search-input" type="text" placeholder="搜索文档标题、正文或 #标签..." autocomplete="off">
+            </div>
+            <div id="global-search-results" style="max-height:52vh;overflow-y:auto;"></div>
+          </div>
+        </div>
+      `;
+      const input = document.getElementById('global-search-input');
+      const resultsEl = document.getElementById('global-search-results');
+
+      const updateResults = () => {
+        const q = input.value.trim().toLowerCase();
+        const matches = data.docs.filter(d =>
+          !q ||
+          (d.title || '').toLowerCase().includes(q) ||
+          (d.content || '').toLowerCase().includes(q) ||
+          getDocAllTags(d).some(t => t.toLowerCase().includes(q))
+        ).sort((a, b) => (b.lastViewedAt || 0) - (a.lastViewedAt || 0)).slice(0, 20);
+
+        if (matches.length === 0) {
+          resultsEl.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:14px;">${data.docs.length === 0 ? '还没有任何文档' : '未找到匹配的文档'}</div>`;
+          return;
+        }
+        resultsEl.innerHTML = matches.map(d => `
+          <div class="craft-list-row" onclick="closeModal();openDoc('${d.id}')">
+            <div class="mini-doc-icon"><span></span><span></span><span></span></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(d.title || '无标题文档')}</div>
+              <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(getFolderName(d.folderId))} · ${(d.content || '').replace(/\s+/g, ' ').slice(0, 50) || '空白文档'}</div>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      updateResults();
+      input.oninput = updateResults;
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function openMorePopover(context = 'home') {
+      const root = document.getElementById('popover-root');
+      const isCustomFolder = context === 'folder' && ui.activeFolderId && ui.activeFolderId !== 'unsorted';
+      const folder = isCustomFolder ? data.folders.find(f => f.id === ui.activeFolderId) : null;
+      const sortLabels = { lastViewedAt: '上次浏览', updatedAt: '最近修改', createdAt: '创建时间', title: '标题' };
+      const styleLabels = { waterfall: '瀑布', grid: '网格', list: '列表' };
+
+      let itemsHtml = '';
+      if (context === 'home') {
+        itemsHtml = `
+          <button class="popover-item" onclick="closePopover();createDoc()">${ICONS.plus} 新建文档</button>
+          <button class="popover-item" onclick="closePopover();openFolderModal()">${ICONS.folder()} 新建文件夹</button>
+          <div class="popover-divider"></div>
+          <button class="popover-item" onclick="closePopover();openDataModal()">${ICONS.database} 本地存储与导入导出</button>
+          <button class="popover-item" onclick="closePopover();openStatsModal()">${ICONS.chart} 空间统计 (${APP_VERSION})</button>
+        `;
+      } else {
+        itemsHtml = `
+          ${folder ? `
+            <button class="popover-item" onclick="toggleFolderStar('${folder.id}')">
+              ${folder.starred ? ICONS.starFill() : ICONS.star()} ${folder.starred ? '取消收藏文件夹' : '收藏文件夹'}
+            </button>
+            <button class="popover-item" onclick="closePopover();openFolderModal(data.folders.find(f=>f.id==='${folder.id}'))">
+              ${ICONS.edit} 编辑文件夹...
+            </button>
+            <div class="popover-divider"></div>
+          ` : ''}
+          <div class="popover-sublabel">排序方式 · ${sortLabels[data.settings.sortBy]}</div>
+          ${Object.entries(sortLabels).map(([key, label]) => `
+            <button class="popover-item" onclick="setSortBy('${key}')">
+              <span style="width:18px;display:inline-flex;">${data.settings.sortBy === key ? ICONS.check : ''}</span>
+              ${label}
+            </button>
+          `).join('')}
+          <div class="popover-divider"></div>
+          <div class="popover-sublabel">显示样式 · ${styleLabels[data.settings.viewStyle]}</div>
+          <button class="popover-item" onclick="setViewStyle('waterfall')">
+            <span style="width:18px;display:inline-flex;">${data.settings.viewStyle === 'waterfall' ? ICONS.check : ''}</span>
+            ${ICONS.waterfall} 瀑布
+          </button>
+          <button class="popover-item" onclick="setViewStyle('grid')">
+            <span style="width:18px;display:inline-flex;">${data.settings.viewStyle === 'grid' ? ICONS.check : ''}</span>
+            ${ICONS.grid} 网格
+          </button>
+          <button class="popover-item" onclick="setViewStyle('list')">
+            <span style="width:18px;display:inline-flex;">${data.settings.viewStyle === 'list' ? ICONS.check : ''}</span>
+            ${ICONS.list} 列表
+          </button>
+          <div class="popover-divider"></div>
+          <button class="popover-item" onclick="closePopover();openStatsModal()">${ICONS.chart} 统计 (${APP_VERSION})</button>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="popover-backdrop" onclick="closePopover()"></div>
+        <div class="popover-menu">${itemsHtml}</div>
+      `;
+    }
+
+    function setDocFontSize(val, persist = true) {
+      const clamped = Math.min(26, Math.max(13, Number(val) || 16));
+      data.settings.fontSize = clamped;
+      applyFontSize();
+      const valBadge = document.getElementById('font-size-val-badge');
+      const rangeEl = document.getElementById('font-size-range');
+      if (valBadge) valBadge.textContent = `${clamped}px`;
+      if (rangeEl && Number(rangeEl.value) !== clamped) rangeEl.value = clamped;
+      const bodyEl = document.getElementById('editor-body');
+      if (bodyEl) {
+        bodyEl.style.height = 'auto';
+        bodyEl.style.height = Math.max(420, bodyEl.scrollHeight) + 'px';
+      }
+      if (persist) saveData();
+    }
+
+    function openFontSizePopover(anchorEl) {
+      const root = document.getElementById('popover-root');
+      const currentSize = data.settings.fontSize || 16;
+      const rect = anchorEl ? anchorEl.getBoundingClientRect() : { bottom: 56, right: window.innerWidth - 16 };
+      const topPos = Math.min(window.innerHeight - 130, rect.bottom + 8);
+      const rightPos = Math.max(12, window.innerWidth - rect.right);
+
+      root.innerHTML = `
+        <div class="popover-backdrop" onclick="closePopover()"></div>
+        <div class="popover-menu font-size-popover" style="top:${topPos}px;right:${rightPos}px;">
+          <div class="font-size-popover-head">
+            <span class="font-size-popover-title">
+              字体大小
+              <span id="font-size-val-badge" class="font-size-val-badge">${currentSize}px</span>
+            </span>
+            <button type="button" class="font-size-reset-btn" onclick="setDocFontSize(16, true)">重置</button>
+          </div>
+          <div class="font-size-slider-row">
+            <button type="button" class="font-step-btn" title="缩小字号" onclick="setDocFontSize((data.settings.fontSize || 16) - 1, true)">A-</button>
+            <input id="font-size-range" class="font-range-input" type="range" min="13" max="26" step="1" value="${currentSize}">
+            <button type="button" class="font-step-btn" title="放大字号" onclick="setDocFontSize((data.settings.fontSize || 16) + 1, true)">A+</button>
+          </div>
+        </div>
+      `;
+
+      const rangeEl = document.getElementById('font-size-range');
+      if (rangeEl) {
+        rangeEl.oninput = (e) => setDocFontSize(e.target.value, false);
+        rangeEl.onchange = (e) => setDocFontSize(e.target.value, true);
+      }
+    }
+
+    function setSortBy(key) {
+      data.settings.sortBy = key;
+      saveData();
+      closePopover();
+      render();
+    }
+
+    function setViewStyle(style) {
+      data.settings.viewStyle = style;
+      saveData();
+      closePopover();
+      render();
+    }
+
+    function toggleFolderStar(folderId) {
+      const f = data.folders.find(x => x.id === folderId);
+      if (f) {
+        f.starred = !f.starred;
+        saveData();
+        showToast(f.starred ? '已收藏文件夹' : '已取消收藏');
+      }
+      closePopover();
+      render();
+    }
+
+    function toggleTheme() {
+      data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark';
+      saveData();
+      applyTheme();
+      render();
+    }
+
+    function togglePinTag(tagName) {
+      const idx = data.pinnedTags.indexOf(tagName);
+      if (idx >= 0) {
+        data.pinnedTags.splice(idx, 1);
+        showToast(`已取消固定 #${tagName}`);
+      } else {
+        data.pinnedTags.push(tagName);
+        showToast(`已固定 #${tagName}`);
+      }
+      saveData();
+      render();
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION HELPERS
+    // =========================================================================
+    function navigate(view, param = null) {
+      ui.view = view;
+      ui.selectMode = false;
+      ui.selectedDocIds.clear();
+      ui.searchQuery = '';
+      if (view === 'folder') ui.activeFolderId = param;
+      if (view === 'tag') ui.activeTag = param;
+      if (view !== 'editor') ui.activeDocId = null;
+      render();
+    }
+
+    // =========================================================================
+    // 9. VIEW RENDERERS
+    // =========================================================================
+    function renderCardQuickActions(doc) {
+      if (ui.selectMode) return '';
+      return `
+        <div class="card-actions" onclick="event.stopPropagation()">
+          <button type="button" class="card-action-btn ${doc.pinned ? 'pinned' : ''}" title="${doc.pinned ? '取消置顶' : '置顶文档'}" aria-label="${doc.pinned ? '取消置顶' : '置顶文档'}" onclick="event.stopPropagation();toggleDocPin('${doc.id}')">
+            ${doc.pinned ? ICONS.pinFill(15) : ICONS.pin(15)}
+          </button>
+          <button type="button" class="card-action-btn" title="移动到文件夹" aria-label="移动到文件夹" onclick="event.stopPropagation();openMoveFolderModal(['${doc.id}'])">
+            ${ICONS.folder('currentColor', 15)}
+          </button>
+          <button type="button" class="card-action-btn ${doc.starred ? 'starred' : ''}" title="${doc.starred ? '取消收藏' : '收藏'}" aria-label="${doc.starred ? '取消收藏' : '收藏'}" onclick="event.stopPropagation();toggleDocStar('${doc.id}')">
+            ${doc.starred ? ICONS.starFill(15) : ICONS.star(15)}
+          </button>
+          <button type="button" class="card-action-btn danger" title="删除文档" aria-label="删除文档" onclick="event.stopPropagation();confirmDeleteDoc('${doc.id}')">
+            ${ICONS.trash(15)}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderDocPaperCard(doc) {
+      const selected = ui.selectedDocIds.has(doc.id);
+      return `
+        <div class="paper-card ${selected ? 'selected' : ''} ${doc.pinned ? 'pinned' : ''}" onclick="handleDocCardClick('${doc.id}')">
+          ${ui.selectMode ? `<div class="card-select-badge">${selected ? ICONS.check : ''}</div>` : ''}
+          <div class="paper-card-inner">
+            <div class="paper-card-title">${escapeHtml(doc.title || '无标题文档')}</div>
+            <div class="paper-card-preview">${renderMiniPreview(doc.content)}</div>
+            <div class="paper-card-footer">
+              <span class="paper-card-date">${formatRelativeDate(doc.updatedAt)}</span>
+              ${renderCardQuickActions(doc)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSidebar() {
+      const tags = getAllWorkspaceTags();
+      const pinned = tags.filter(t => t.pinned);
+      return `
+        <aside class="sidebar ${data.settings.sidebarCollapsed ? 'collapsed' : ''}">
+          <div class="sidebar-header">
+            <div class="space-brand" onclick="navigate('home')">
+              <div class="space-avatar">${ICONS.spaceLogo}</div>
+              <span class="space-title">我的空间</span>
+            </div>
+            <button class="glass-icon-btn" title="全局搜索 (⌘K)" onclick="openGlobalSearchModal()">${ICONS.search}</button>
+          </div>
+          <div class="sidebar-scroll">
+            <button class="sidebar-nav-item ${ui.view === 'home' ? 'active' : ''}" onclick="navigate('home')">
+              ${ICONS.home} <span>首页</span>
+            </button>
+            <button class="sidebar-nav-item ${ui.view === 'all' ? 'active' : ''}" onclick="navigate('all')">
+              ${ICONS.doc} <span>所有文档</span>
+              <span class="nav-count">${data.docs.length}</span>
+            </button>
+            <button class="sidebar-nav-item ${ui.view === 'starred' ? 'active' : ''}" onclick="navigate('starred')">
+              ${ICONS.star()} <span>收藏</span>
+              <span class="nav-count">${data.docs.filter(d => d.starred).length}</span>
+            </button>
+            <button class="sidebar-nav-item ${ui.view === 'tasks' ? 'active' : ''}" onclick="navigate('tasks')">
+              ${ICONS.checkSquare} <span>待办</span>
+            </button>
+            <button class="sidebar-nav-item ${ui.view === 'calendar' ? 'active' : ''}" onclick="navigate('calendar')">
+              ${ICONS.calendar} <span>日历</span>
+            </button>
+
+            <div class="sidebar-section-header">
+              <span>文件夹</span>
+              <button style="color:var(--text-muted);width:22px;height:22px;border-radius:6px;" title="新建文件夹" onclick="openFolderModal()">${ICONS.plus}</button>
+            </div>
+            <button class="sidebar-nav-item ${ui.view === 'folder' && ui.activeFolderId === 'unsorted' ? 'active' : ''}" onclick="navigate('folder','unsorted')">
+              ${ICONS.inbox} <span>未分类</span>
+              <span class="nav-count">${getFolderDocCount('unsorted') || ''}</span>
+            </button>
+            ${data.folders.map(f => `
+              <button class="sidebar-nav-item ${ui.view === 'folder' && ui.activeFolderId === f.id ? 'active' : ''}" onclick="navigate('folder','${f.id}')">
+                ${ICONS.folder(f.color)}
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)}</span>
+                <span class="nav-count">${getFolderDocCount(f.id) || ''}</span>
+              </button>
+            `).join('')}
+
+            <div class="sidebar-section-header">
+              <span>标签</span>
+            </div>
+            ${pinned.length === 0 && tags.length === 0 ? `
+              <div style="padding:6px 10px;font-size:12.5px;color:var(--text-faint);">在文档中使用 #标签 自动归类</div>
+            ` : `
+              ${tags.slice(0, 12).map(t => `
+                <button class="sidebar-nav-item ${ui.view === 'tag' && ui.activeTag === t.name ? 'active' : ''}" onclick="navigate('tag','${escapeHtml(t.name)}')">
+                  ${ICONS.tag}
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.name)}</span>
+                  <span class="nav-count">${t.count}</span>
+                </button>
+              `).join('')}
+            `}
+          </div>
+          <div class="sidebar-footer">
+            <button class="sidebar-footer-btn" onclick="openDataModal()">${ICONS.database} <span>导入/导出</span></button>
+            <button class="sidebar-footer-btn" style="flex:0 0 40px;" title="切换主题" onclick="toggleTheme()">
+              ${data.settings.theme === 'dark' ? ICONS.sun : ICONS.moon}
+            </button>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderHomeView() {
+      const recentDocs = [...data.docs]
+        .sort((a, b) => (b.lastViewedAt || 0) - (a.lastViewedAt || 0))
+        .slice(0, 10);
+      const starredDocs = data.docs.filter(d => d.starred);
+      const allTags = getAllWorkspaceTags();
+      const pinnedTags = allTags.filter(t => t.pinned);
+
+      return `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="glass-icon-btn desktop-only" title="收起/展开侧边栏" onclick="data.settings.sidebarCollapsed=!data.settings.sidebarCollapsed;saveData();render()">${ICONS.sidebar}</button>
+            <div class="space-avatar mobile-only" onclick="openDataModal()" title="数据管理">${ICONS.spaceLogo}</div>
+          </div>
+          <div class="topbar-center">首页</div>
+          <div class="topbar-right">
+            <button class="glass-text-btn primary desktop-only" onclick="createDoc()">${ICONS.plus} 新建文档</button>
+            <div class="glass-pill">
+              <button class="glass-icon-btn" title="更多选项" onclick="openMorePopover('home')">${ICONS.more}</button>
+              <button class="glass-icon-btn" title="切换深浅主题" onclick="toggleTheme()">
+                ${data.settings.theme === 'dark' ? ICONS.sun : ICONS.moon}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-scroll">
+          <div class="content-container">
+            ${recentDocs.length === 0 ? `
+              <div class="empty-hero">
+                <div class="empty-hero-icon">${ICONS.doc}</div>
+                <h3>欢迎来到你的本地笔记本</h3>
+                <p>一切数据仅保存在当前浏览器本地，支持随时导出 JSON 或 Markdown 备份。现在开始写下第一篇笔记吧。</p>
+                <div class="empty-hero-actions">
+                  <button class="btn-primary" onclick="createDoc()">${ICONS.plus} 新建第一篇文档</button>
+                  <button class="btn-secondary" onclick="openDataModal()">${ICONS.upload} 导入备份 / Markdown</button>
+                </div>
+              </div>
+            ` : `
+              <div class="recent-carousel no-scrollbar">
+                ${recentDocs.map(doc => `
+                  <div class="paper-card" onclick="openDoc('${doc.id}')">
+                    <div class="paper-card-inner">
+                      <div class="paper-card-title">${escapeHtml(doc.title || '无标题文档')}</div>
+                      <div class="paper-card-preview">${renderMiniPreview(doc.content)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+
+            <!-- Quick Navigation -->
+            <div class="craft-list" style="margin-top:6px;">
+              <div class="craft-list-row" onclick="navigate('all')">
+                <span class="craft-list-row-icon">${ICONS.doc}</span>
+                <span class="craft-list-row-title">所有文档</span>
+                <span class="craft-list-row-right">${data.docs.length || ''} ${ICONS.chevronRight}</span>
+              </div>
+            </div>
+
+            <!-- Starred Section -->
+            <div class="section-row">
+              <div class="section-title" onclick="navigate('starred')">收藏 ${ICONS.chevronRight}</div>
+            </div>
+            ${starredDocs.length === 0 ? `
+              <div style="padding:10px 8px 4px;font-size:13.5px;color:var(--text-faint);">暂无收藏文档，点击卡片或文档顶部的星标即可收藏</div>
+            ` : `
+              <div class="craft-list">
+                ${starredDocs.slice(0, 6).map(doc => `
+                  <div class="craft-list-row" onclick="openDoc('${doc.id}')">
+                    <div class="mini-doc-icon"><span></span><span></span><span></span></div>
+                    <span class="craft-list-row-title">${escapeHtml(doc.title || '无标题文档')}</span>
+                    <span class="craft-list-row-right">${formatRelativeDate(doc.updatedAt)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+
+            <!-- Folders Section -->
+            <div class="section-row">
+              <div class="section-title">文件夹 ${ICONS.chevronRight}</div>
+              <button class="glass-text-btn" style="height:30px;padding:0 12px;font-size:13px;" onclick="openFolderModal()">
+                ${ICONS.plus} 新建文件夹
+              </button>
+            </div>
+            <div class="craft-list">
+              <div class="craft-list-row" onclick="navigate('folder','unsorted')">
+                <span class="craft-list-row-icon">${ICONS.inbox}</span>
+                <span class="craft-list-row-title">未分类</span>
+                <span class="craft-list-row-right">${getFolderDocCount('unsorted') || ''} ${ICONS.chevronRight}</span>
+              </div>
+              ${data.folders.map(f => `
+                <div class="craft-list-row" onclick="navigate('folder','${f.id}')">
+                  <span class="craft-list-row-icon">${ICONS.folder(f.color)}</span>
+                  <span class="craft-list-row-title">${escapeHtml(f.name)}</span>
+                  <span class="craft-list-row-right">${getFolderDocCount(f.id) || ''} ${ICONS.chevronRight}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Tags Section -->
+            <div class="section-row">
+              <div class="section-title">标签 ${ICONS.chevronRight}</div>
+            </div>
+            ${pinnedTags.length === 0 ? `
+              <div class="pinned-tags-box">固定关键标签以便快速访问</div>
+            ` : `
+              <div class="tag-cloud" style="margin-bottom:12px;">
+                ${pinnedTags.map(t => `
+                  <div class="tag-pill pinned" onclick="navigate('tag','${escapeHtml(t.name)}')">
+                    <span>#${escapeHtml(t.name)}</span>
+                    <span style="color:var(--text-faint);font-size:11.5px;">${t.count}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+            ${allTags.length > 0 ? `
+              <div class="tag-cloud">
+                ${allTags.filter(t => !t.pinned).map(t => `
+                  <div class="tag-pill" onclick="navigate('tag','${escapeHtml(t.name)}')">
+                    <span>#${escapeHtml(t.name)}</span>
+                    <span style="color:var(--text-faint);font-size:11.5px;">${t.count}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDocCollectionView() {
+      const docs = getFilteredDocs();
+      let title = '所有文档';
+      let titleIcon = '';
+      let context = 'all';
+
+      if (ui.view === 'starred') {
+        title = '收藏';
+      } else if (ui.view === 'folder') {
+        context = 'folder';
+        if (ui.activeFolderId === 'unsorted') {
+          title = '未分类';
+        } else {
+          const f = data.folders.find(x => x.id === ui.activeFolderId);
+          title = f ? f.name : '未分类';
+          if (f) titleIcon = ICONS.folder(f.color, 26);
+        }
+      } else if (ui.view === 'tag') {
+        title = `#${ui.activeTag}`;
+      }
+
+      const style = data.settings.viewStyle || 'waterfall';
+      const isTagPinned = ui.view === 'tag' && data.pinnedTags.includes(ui.activeTag);
+
+      const renderCards = () => {
+        if (docs.length === 0) {
+          return `
+            <div class="empty-hero" style="margin-top:20px;">
+              <div class="empty-hero-icon">${ICONS.doc}</div>
+              <h3>${ui.searchQuery ? '未找到匹配的文档' : '这里还没有文档'}</h3>
+              <p>${ui.searchQuery ? '尝试换一个关键词搜索' : '点击下方按钮创建新文档，或从本地导入 Markdown 文件。'}</p>
+              ${!ui.searchQuery ? `
+                <div class="empty-hero-actions">
+                  <button class="btn-primary" onclick="createDoc()">${ICONS.plus} 新建文档</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        // List mode with right-side quick action buttons
+        if (style === 'list') {
+          return `
+            <div class="docs-list">
+              ${docs.map(doc => {
+                const selected = ui.selectedDocIds.has(doc.id);
+                return `
+                  <div class="doc-list-item ${selected ? 'selected' : ''} ${doc.pinned ? 'pinned' : ''}" onclick="handleDocCardClick('${doc.id}')">
+                    ${ui.selectMode ? `<div class="card-select-badge" style="position:static;">${selected ? ICONS.check : ''}</div>` : `<div class="mini-doc-icon"><span></span><span></span><span></span></div>`}
+                    <div class="doc-list-item-body">
+                      <div class="doc-list-item-title">${escapeHtml(doc.title || '无标题文档')}</div>
+                      <div class="doc-list-item-snippet">${escapeHtml((doc.content || '').replace(/\s+/g, ' ').slice(0, 90) || '空白文档')}</div>
+                    </div>
+                    <div class="doc-list-item-right">
+                      <div class="doc-list-item-date">${formatRelativeDate(doc.updatedAt)}</div>
+                      ${renderCardQuickActions(doc)}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Uniform grid mode
+        if (style === 'grid') {
+          return `
+            <div class="docs-grid">
+              ${docs.map(renderDocPaperCard).join('')}
+            </div>
+          `;
+        }
+
+        // v2.1+ JS-Balanced Flexbox Waterfall Masonry
+        const colCount = getWaterfallColCount();
+        const cols = Array.from({ length: colCount }, () => ({ height: 0, items: [] }));
+        docs.forEach(doc => {
+          let shortest = cols[0];
+          for (let c = 1; c < cols.length; c++) {
+            if (cols[c].height < shortest.height) shortest = cols[c];
+          }
+          const titleLines = Math.min(3, Math.ceil(((doc.title || '无标题').length || 4) / 12));
+          const previewLen = Math.min(260, (doc.content || '').length);
+          const estHeight = 110 + titleLines * 22 + Math.min(180, Math.ceil(previewLen / 22) * 18);
+          shortest.items.push(doc);
+          shortest.height += estHeight;
+        });
+
+        return `
+          <div class="docs-waterfall">
+            ${cols.map(col => `
+              <div class="waterfall-col">
+                ${col.items.map(renderDocPaperCard).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      };
+
+      return `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="glass-icon-btn desktop-only" onclick="data.settings.sidebarCollapsed=!data.settings.sidebarCollapsed;saveData();render()">${ICONS.sidebar}</button>
+            <button class="glass-icon-btn" style="background:var(--bg-glass);border:1px solid var(--border-subtle);box-shadow:var(--shadow-sm);" onclick="navigate('home')">${ICONS.back}</button>
+          </div>
+          <div class="topbar-right">
+            ${ui.view === 'tag' ? `
+              <button class="glass-text-btn" onclick="togglePinTag('${escapeHtml(ui.activeTag)}')">
+                ${ICONS.pin(15)} ${isTagPinned ? '取消固定' : '固定标签'}
+              </button>
+            ` : ''}
+            <button class="glass-text-btn" onclick="toggleSelectMode()">${ui.selectMode ? '完成' : '选择'}</button>
+            <button class="glass-text-btn primary desktop-only" onclick="createDoc()">${ICONS.plus} 新建</button>
+            <button class="glass-icon-btn" style="background:var(--bg-glass);border:1px solid var(--border-subtle);box-shadow:var(--shadow-sm);" onclick="openMorePopover('${context}')">${ICONS.more}</button>
+          </div>
+        </div>
+
+        <div class="content-scroll">
+          <div class="content-container">
+            <h1 class="view-big-title">${titleIcon}<span>${escapeHtml(title)}</span></h1>
+            <div class="search-bar-wrap">
+              ${ICONS.search}
+              <input id="collection-search-input" class="search-input" type="text" placeholder="搜索标题、正文或标签..." value="${escapeHtml(ui.searchQuery)}">
+              ${ui.searchQuery ? `<button class="search-clear-btn" onclick="ui.searchQuery='';render()">${ICONS.close}</button>` : ''}
+            </div>
+            ${renderCards()}
+          </div>
+        </div>
+
+        ${ui.selectMode && ui.selectedDocIds.size > 0 ? `
+          <div class="batch-bar">
+            <span style="font-size:13px;font-weight:600;padding:0 10px;color:var(--text-muted);">已选 ${ui.selectedDocIds.size}</span>
+            <button class="batch-btn" onclick="openMoveFolderModal(Array.from(ui.selectedDocIds))">${ICONS.folder()} 移动</button>
+            <button class="batch-btn" onclick="batchStarSelected()">${ICONS.star()} 收藏</button>
+            <button class="batch-btn danger" onclick="batchDeleteSelected()">${ICONS.trash()} 删除</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function handleDocCardClick(docId) {
+      if (ui.selectMode) {
+        if (ui.selectedDocIds.has(docId)) ui.selectedDocIds.delete(docId);
+        else ui.selectedDocIds.add(docId);
+        render();
+      } else {
+        openDoc(docId);
+      }
+    }
+
+    function toggleSelectMode() {
+      ui.selectMode = !ui.selectMode;
+      ui.selectedDocIds.clear();
+      render();
+    }
+
+    function batchStarSelected() {
+      const ids = Array.from(ui.selectedDocIds);
+      data.docs.forEach(d => {
+        if (ui.selectedDocIds.has(d.id)) d.starred = true;
+      });
+      saveData();
+      ui.selectMode = false;
+      ui.selectedDocIds.clear();
+      showToast(`已收藏 ${ids.length} 篇文档`);
+      render();
+    }
+
+    function batchDeleteSelected() {
+      const ids = Array.from(ui.selectedDocIds);
+      openConfirmModal({
+        title: '批量删除文档',
+        message: `确定要永久删除选中的 ${ids.length} 篇文档吗？`,
+        confirmText: '确认删除',
+        danger: true,
+        onConfirm: () => deleteDocs(ids)
+      });
+    }
+
+    // =========================================================================
+    // 10. TASKS & CALENDAR VIEWS
+    // =========================================================================
+    function getAllTasks() {
+      const tasks = [];
+      data.docs.forEach(doc => {
+        const lines = (doc.content || '').split('\n');
+        lines.forEach((line, idx) => {
+          const m = line.match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)$/);
+          if (m && m[2].trim()) {
+            tasks.push({
+              docId: doc.id,
+              docTitle: doc.title || '无标题文档',
+              lineIndex: idx,
+              done: m[1].toLowerCase() === 'x',
+              text: m[2].trim()
+            });
+          }
+        });
+      });
+      return tasks;
+    }
+
+    function renderTasksView() {
+      const allTasks = getAllTasks();
+      const filtered = allTasks.filter(t => {
+        if (ui.taskFilter === 'open') return !t.done;
+        if (ui.taskFilter === 'done') return t.done;
+        return true;
+      });
+
+      return `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="glass-icon-btn desktop-only" onclick="data.settings.sidebarCollapsed=!data.settings.sidebarCollapsed;saveData();render()">${ICONS.sidebar}</button>
+          </div>
+          <div class="topbar-center">待办</div>
+          <div class="topbar-right">
+            <button class="glass-icon-btn" onclick="toggleTheme()">${data.settings.theme === 'dark' ? ICONS.sun : ICONS.moon}</button>
+          </div>
+        </div>
+
+        <div class="content-scroll">
+          <div class="content-container" style="max-width:740px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+              <h1 class="view-big-title" style="margin:0;">待办事项</h1>
+              <div class="mode-switch">
+                <button class="${ui.taskFilter === 'open' ? 'active' : ''}" onclick="ui.taskFilter='open';render()">未完成 (${allTasks.filter(t => !t.done).length})</button>
+                <button class="${ui.taskFilter === 'done' ? 'active' : ''}" onclick="ui.taskFilter='done';render()">已完成 (${allTasks.filter(t => t.done).length})</button>
+                <button class="${ui.taskFilter === 'all' ? 'active' : ''}" onclick="ui.taskFilter='all';render()">全部</button>
+              </div>
+            </div>
+
+            <div class="quick-task-bar">
+              <input id="quick-task-input" class="quick-task-input" type="text" placeholder="快速添加一条待办（自动写入今日日记）...">
+              <button class="btn-primary" id="quick-task-add-btn">添加</button>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="empty-hero">
+                <div class="empty-hero-icon">${ICONS.checkSquare}</div>
+                <h3>${allTasks.length === 0 ? '暂无待办事项' : '当前分类下没有待办'}</h3>
+                <p>在任意文档中输入 <code>- [ ] 任务内容</code>，或在上方快速添加，所有待办都会自动汇总到这里。</p>
+              </div>
+            ` : filtered.map(t => `
+              <div class="task-card ${t.done ? 'done' : ''}">
+                <input type="checkbox" class="md-task-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskLine('${t.docId}', ${t.lineIndex})">
+                <div class="task-card-body">
+                  <div class="task-card-text">${formatInlineMd(t.text)}</div>
+                  <div class="task-card-source" onclick="openDoc('${t.docId}')">
+                    ${ICONS.doc} <span>${escapeHtml(t.docTitle)}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      const year = ui.calYear;
+      const month = ui.calMonth;
+      const todayStr = formatDateStr(new Date());
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+
+      const dailyDateSet = new Set();
+      data.docs.forEach(d => {
+        if (d.dailyDate) dailyDateSet.add(d.dailyDate);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d.title || '')) dailyDateSet.add(d.title);
+      });
+
+      const cells = [];
+      for (let i = startWeekday - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const dt = new Date(year, month - 1, d);
+        cells.push({ dateStr: formatDateStr(dt), day: d, other: true });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        cells.push({ dateStr: formatDateStr(dt), day: d, other: false });
+      }
+      while (cells.length % 7 !== 0) {
+        const d = cells.length - (startWeekday + daysInMonth) + 1;
+        const dt = new Date(year, month + 1, d);
+        cells.push({ dateStr: formatDateStr(dt), day: d, other: true });
+      }
+
+      const selectedDoc = data.docs.find(d => d.dailyDate === ui.calSelectedDate || d.title === ui.calSelectedDate);
+
+      return `
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="glass-icon-btn desktop-only" onclick="data.settings.sidebarCollapsed=!data.settings.sidebarCollapsed;saveData();render()">${ICONS.sidebar}</button>
+          </div>
+          <div class="topbar-center">日历</div>
+          <div class="topbar-right">
+            <button class="glass-text-btn" onclick="goCalToday()">今天</button>
+          </div>
+        </div>
+
+        <div class="content-scroll">
+          <div class="content-container" style="max-width:740px;">
+            <div class="calendar-card">
+              <div class="calendar-header">
+                <button class="glass-icon-btn" onclick="shiftCalMonth(-1)">${ICONS.back}</button>
+                <div class="calendar-month-label">${year} 年 ${month + 1} 月</div>
+                <button class="glass-icon-btn" onclick="shiftCalMonth(1)">${ICONS.chevronRight}</button>
+              </div>
+              <div class="calendar-weekdays">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div class="calendar-days">
+                ${cells.map(c => `
+                  <button class="calendar-day ${c.other ? 'other-month' : ''} ${c.dateStr === todayStr ? 'today' : ''} ${c.dateStr === ui.calSelectedDate ? 'selected' : ''}" onclick="ui.calSelectedDate='${c.dateStr}';render()">
+                    <span>${c.day}</span>
+                    ${dailyDateSet.has(c.dateStr) ? `<span class="calendar-day-dot"></span>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="section-row">
+              <div class="section-title">${ui.calSelectedDate} 日记</div>
+              <button class="btn-primary" style="height:36px;padding:0 14px;font-size:13.5px;" onclick="openOrCreateDailyNote('${ui.calSelectedDate}')">
+                ${selectedDoc ? '打开日记' : `${ICONS.plus} 创建当日日记`}
+              </button>
+            </div>
+
+            ${selectedDoc ? `
+              <div class="paper-card" onclick="openDoc('${selectedDoc.id}')">
+                <div class="paper-card-inner" style="min-height:150px;">
+                  <div class="paper-card-title">${escapeHtml(selectedDoc.title)}</div>
+                  <div class="paper-card-preview" style="font-size:13.5px;">${renderMiniPreview(selectedDoc.content)}</div>
+                </div>
+              </div>
+            ` : `
+              <div class="empty-hero">
+                <div class="empty-hero-icon">${ICONS.calendar}</div>
+                <h3>${ui.calSelectedDate} 还没有记录</h3>
+                <p>点击上方按钮，为这一天创建专属的 Daily Note。</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function shiftCalMonth(delta) {
+      const dt = new Date(ui.calYear, ui.calMonth + delta, 1);
+      ui.calYear = dt.getFullYear();
+      ui.calMonth = dt.getMonth();
+      render();
+    }
+
+    function goCalToday() {
+      const now = new Date();
+      ui.calYear = now.getFullYear();
+      ui.calMonth = now.getMonth();
+      ui.calSelectedDate = formatDateStr(now);
+      render();
+    }
+
+    // =========================================================================
+    // 11. CRAFT-STYLE DOCUMENT EDITOR VIEW
+    // =========================================================================
+    function renderEditorView() {
+      const doc = data.docs.find(d => d.id === ui.activeDocId);
+      if (!doc) {
+        ui.view = 'home';
+        return renderHomeView();
+      }
+      const mode = ui.editorMode || 'preview';
+      const isDesktop = window.innerWidth >= 768;
+      const effectiveMode = (!isDesktop && mode === 'split') ? 'preview' : mode;
+      const words = countWords((doc.title || '') + (doc.content || ''));
+
+      return `
+        <div class="editor-shell">
+          <div class="editor-topbar">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="glass-icon-btn" onclick="navigate(ui.prevView === 'editor' ? 'home' : ui.prevView, ui.activeFolderId)">${ICONS.back}</button>
+              <span id="editor-save-status" style="font-size:12px;color:var(--text-faint);">${ui.saveStatus}</span>
+            </div>
+
+            <div class="mode-switch">
+              <button class="${effectiveMode === 'preview' ? 'active' : ''}" onclick="setEditorMode('preview')">预览</button>
+              <button class="${effectiveMode === 'edit' ? 'active' : ''}" onclick="setEditorMode('edit')">编辑</button>
+              <button class="desktop-only ${effectiveMode === 'split' ? 'active' : ''}" onclick="setEditorMode('split')">分栏</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button class="glass-icon-btn font-aa-btn" title="调整字体大小" aria-label="调整字体大小" onclick="openFontSizePopover(this)">Aa</button>
+              <button class="glass-icon-btn" title="收藏" onclick="toggleDocStar('${doc.id}')">
+                ${doc.starred ? ICONS.starFill() : ICONS.star()}
+              </button>
+              <button class="glass-icon-btn" title="导出为 Markdown" onclick="exportSingleDocMd(data.docs.find(d=>d.id==='${doc.id}'))">
+                ${ICONS.download}
+              </button>
+              <button class="glass-icon-btn" title="删除文档" style="color:var(--accent-danger);" onclick="confirmDeleteDoc('${doc.id}')">
+                ${ICONS.trash()}
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-meta-strip">
+            <select id="editor-folder-select" class="folder-select" title="选择文件夹">
+              <option value="unsorted" ${(doc.folderId || 'unsorted') === 'unsorted' ? 'selected' : ''}>未分类</option>
+              ${data.folders.map(f => `<option value="${f.id}" ${doc.folderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}
+            </select>
+
+            <div class="editor-tag-list">
+              ${(doc.tags || []).map(t => `
+                <span class="editor-tag-chip">#${escapeHtml(t)} <button onclick="removeDocTag('${escapeHtml(t)}')" title="移除标签">×</button></span>
+              `).join('')}
+              <input id="editor-tag-input" class="editor-tag-input" type="text" placeholder="+ 添加标签">
+            </div>
+
+            <span id="editor-word-count" style="margin-left:auto;">${words} 字</span>
+          </div>
+
+          ${effectiveMode !== 'preview' ? `
+            <div class="md-toolbar no-scrollbar">
+              <button class="md-tool-btn" onclick="insertMd('h1')">H1</button>
+              <button class="md-tool-btn" onclick="insertMd('h2')">H2</button>
+              <button class="md-tool-btn" onclick="insertMd('h3')">H3</button>
+              <div class="md-tool-sep"></div>
+              <button class="md-tool-btn" onclick="insertMd('bold')"><strong>B</strong></button>
+              <button class="md-tool-btn" onclick="insertMd('italic')"><em>I</em></button>
+              <button class="md-tool-btn" onclick="insertMd('highlight')"><mark style="padding:0 4px;">高亮</mark></button>
+              <div class="md-tool-sep"></div>
+              <button class="md-tool-btn" onclick="insertMd('quote')">引用</button>
+              <button class="md-tool-btn" onclick="insertMd('ul')">列表</button>
+              <button class="md-tool-btn" onclick="insertMd('task')">待办</button>
+              <button class="md-tool-btn" onclick="insertMd('code')">代码</button>
+              <button class="md-tool-btn" onclick="insertMd('hr')">分割线</button>
+            </div>
+          ` : ''}
+
+          <div class="editor-workspace ${effectiveMode === 'split' ? 'split' : ''}">
+            ${effectiveMode !== 'preview' ? `
+              <div class="editor-pane">
+                <input id="editor-title" class="editor-title-input" type="text" placeholder="无标题文档" value="${escapeHtml(doc.title || '')}">
+                <textarea id="editor-body" class="editor-textarea" placeholder="开始书写... 支持 Markdown、==高亮==、- [ ] 待办、#标签，直接粘贴 Gemini 表格自动排版">${escapeHtml(doc.content || '')}</textarea>
+              </div>
+            ` : ''}
+
+            ${effectiveMode !== 'edit' ? `
+              <div class="editor-pane">
+                <h1 class="md-preview-doc-title">${escapeHtml(doc.title || '无标题文档')}</h1>
+                <div id="editor-preview-content" class="md-preview">${renderMarkdown(doc.content || '', doc.id)}</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function setEditorMode(mode) {
+      ui.editorMode = mode;
+      data.settings.editorMode = mode;
+      saveData();
+      render();
+    }
+
+    function removeDocTag(tag) {
+      const doc = data.docs.find(d => d.id === ui.activeDocId);
+      if (!doc) return;
+      doc.tags = (doc.tags || []).filter(t => t !== tag);
+      doc.updatedAt = Date.now();
+      saveData();
+      render();
+    }
+
+    function insertMd(type) {
+      const ta = document.getElementById('editor-body');
+      if (!ta) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.slice(start, end);
+      let insert = '';
+      let cursorOffset = 0;
+
+      const wrap = (prefix, suffix, placeholder) => {
+        const text = selected || placeholder;
+        insert = prefix + text + suffix;
+        cursorOffset = selected ? insert.length : prefix.length + text.length;
+      };
+
+      const linePrefix = (prefix) => {
+        const needNewline = start > 0 && ta.value[start - 1] !== '\n' ? '\n' : '';
+        insert = needNewline + prefix + selected;
+        cursorOffset = insert.length;
+      };
+
+      switch (type) {
+        case 'h1': linePrefix('# '); break;
+        case 'h2': linePrefix('## '); break;
+        case 'h3': linePrefix('### '); break;
+        case 'bold': wrap('**', '**', '加粗文本'); break;
+        case 'italic': wrap('*', '*', '斜体文本'); break;
+        case 'highlight': wrap('==', '==', '高亮重点'); break;
+        case 'quote': linePrefix('> '); break;
+        case 'ul': linePrefix('- '); break;
+        case 'task': linePrefix('- [ ] '); break;
+        case 'code': wrap('\n```\n', '\n```\n', '代码内容'); break;
+        case 'hr': linePrefix('\n---\n'); break;
+      }
+
+      ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+      ta.focus();
+      ta.setSelectionRange(start + cursorOffset, start + cursorOffset);
+      ta.dispatchEvent(new Event('input'));
+    }
+
+    // =========================================================================
+    // 12. MOBILE FLOATING LIQUID GLASS NAV BAR
+    // =========================================================================
+    function renderMobileBottomBar() {
+      if (ui.view === 'editor' || ui.selectMode) return '';
+      return `
+        <nav class="mobile-bottom-bar">
+          <div class="liquid-pill">
+            <button class="liquid-nav-btn ${ui.view === 'home' ? 'active' : ''}" aria-label="首页" onclick="navigate('home')">
+              ${ui.view === 'home' ? ICONS.homeFill : ICONS.home}
+            </button>
+            <button class="liquid-nav-btn ${ui.view === 'tasks' ? 'active' : ''}" aria-label="待办" onclick="navigate('tasks')">
+              ${ICONS.checkSquare}
+            </button>
+            <button class="liquid-nav-btn ${ui.view === 'calendar' ? 'active' : ''}" aria-label="日历" onclick="navigate('calendar')">
+              ${ICONS.calendar}
+            </button>
+          </div>
+          <div class="liquid-pill">
+            <button class="liquid-nav-btn" style="width:44px;" aria-label="搜索" onclick="openGlobalSearchModal()">
+              ${ICONS.search}
+            </button>
+            <button class="liquid-fab-plus" aria-label="新建文档" onclick="createDoc()">
+              ${ICONS.plus}
+            </button>
+          </div>
+        </nav>
+      `;
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER & EVENT BINDING
+    // =========================================================================
+    let saveTimer = null;
+
+    function render() {
+      const app = document.getElementById('app');
+      let mainHtml = '';
+
+      switch (ui.view) {
+        case 'home': mainHtml = renderHomeView(); break;
+        case 'all':
+        case 'starred':
+        case 'folder':
+        case 'tag': mainHtml = renderDocCollectionView(); break;
+        case 'tasks': mainHtml = renderTasksView(); break;
+        case 'calendar': mainHtml = renderCalendarView(); break;
+        case 'editor': mainHtml = renderEditorView(); break;
+        default: mainHtml = renderHomeView();
+      }
+
+      app.innerHTML = `
+        ${renderSidebar()}
+        <main class="main-area">${mainHtml}</main>
+        ${renderMobileBottomBar()}
+      `;
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      const searchEl = document.getElementById('collection-search-input');
+      if (searchEl) {
+        searchEl.oninput = (e) => {
+          ui.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const newInput = document.getElementById('collection-search-input');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        };
+      }
+
+      const quickTaskInput = document.getElementById('quick-task-input');
+      const quickTaskBtn = document.getElementById('quick-task-add-btn');
+      if (quickTaskInput && quickTaskBtn) {
+        const submitTask = () => {
+          quickAddTask(quickTaskInput.value);
+          quickTaskInput.value = '';
+        };
+        quickTaskBtn.onclick = submitTask;
+        quickTaskInput.onkeydown = (e) => { if (e.key === 'Enter') submitTask(); };
+      }
+
+      if (ui.view === 'editor') {
+        const doc = data.docs.find(d => d.id === ui.activeDocId);
+        if (!doc) return;
+
+        const titleEl = document.getElementById('editor-title');
+        const bodyEl = document.getElementById('editor-body');
+        const folderSel = document.getElementById('editor-folder-select');
+        const tagInput = document.getElementById('editor-tag-input');
+        const statusEl = document.getElementById('editor-save-status');
+        const wcEl = document.getElementById('editor-word-count');
+        const previewEl = document.getElementById('editor-preview-content');
+
+        const scheduleSave = () => {
+          ui.saveStatus = '保存中...';
+          if (statusEl) statusEl.textContent = ui.saveStatus;
+          if (wcEl) wcEl.textContent = `${countWords((doc.title || '') + (doc.content || ''))} 字`;
+          if (previewEl) {
+            previewEl.innerHTML = renderMarkdown(doc.content || '', doc.id);
+            bindPreviewCheckboxes(previewEl);
+          }
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            doc.updatedAt = Date.now();
+            saveData();
+            ui.saveStatus = '已保存';
+            if (statusEl) statusEl.textContent = ui.saveStatus;
+          }, 260);
+        };
+
+        if (titleEl) {
+          titleEl.oninput = (e) => {
+            doc.title = e.target.value;
+            scheduleSave();
+          };
+        }
+
+        if (folderSel) {
+          folderSel.onchange = (e) => {
+            doc.folderId = e.target.value;
+            doc.updatedAt = Date.now();
+            saveData();
+            showToast(`已移动到「${getFolderName(doc.folderId)}」`);
+            render();
+          };
+        }
+
+        if (tagInput) {
+          tagInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const val = tagInput.value.trim().replace(/^#+/, '');
+              if (val) {
+                doc.tags = doc.tags || [];
+                if (!doc.tags.includes(val)) {
+                  doc.tags.push(val);
+                  doc.updatedAt = Date.now();
+                  saveData();
+                }
+                render();
+              }
+            }
+          };
+        }
+
+        if (bodyEl) {
+          const autoResize = () => {
+            bodyEl.style.height = 'auto';
+            bodyEl.style.height = Math.max(420, bodyEl.scrollHeight) + 'px';
+          };
+          autoResize();
+          bodyEl.oninput = (e) => {
+            doc.content = e.target.value;
+            autoResize();
+            scheduleSave();
+          };
+          bodyEl.onpaste = (e) => {
+            const clip = e.clipboardData || window.clipboardData;
+            if (!clip) return;
+            const html = clip.getData('text/html');
+            if (html && /<table[\s>]/i.test(html)) {
+              const converted = convertClipboardHtmlToMd(html);
+              if (converted) {
+                e.preventDefault();
+                const start = bodyEl.selectionStart;
+                const end = bodyEl.selectionEnd;
+                bodyEl.value = bodyEl.value.slice(0, start) + converted + bodyEl.value.slice(end);
+                const newPos = start + converted.length;
+                bodyEl.setSelectionRange(newPos, newPos);
+                bodyEl.dispatchEvent(new Event('input'));
+                showToast('已自动转换为规范 Markdown 表格');
+              }
+            }
+          };
+        }
+
+        if (previewEl) {
+          bindPreviewCheckboxes(previewEl);
+        }
+      }
+    }
+
+    function bindPreviewCheckboxes(container) {
+      container.querySelectorAll('.md-task-checkbox').forEach(cb => {
+        cb.onchange = () => {
+          const dId = cb.dataset.docId;
+          const lineIdx = Number(cb.dataset.lineIndex);
+          if (dId) toggleTaskLine(dId, lineIdx);
+        };
+      });
+    }
+
+    // Global Keyboard Shortcuts (Cmd/Ctrl + K for Search, Escape to close modals)
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearchModal();
+      } else if (e.key === 'Escape') {
+        closeModal();
+        closePopover();
+      }
+    });
+
+    // Re-render cleanly when crossing responsive layout or waterfall column breakpoints
+    let lastCols = getWaterfallColCount();
+    let lastIsDesktop = window.innerWidth >= 768;
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const nowCols = getWaterfallColCount();
+        const nowIsDesktop = window.innerWidth >= 768;
+        if (nowCols !== lastCols || nowIsDesktop !== lastIsDesktop) {
+          lastCols = nowCols;
+          lastIsDesktop = nowIsDesktop;
+          render();
+        }
+      }, 120);
+    });
+
+    // Boot Application
+    applyTheme();
+    applyFontSize();
+    render();
+  </script>
+</body>
+</html>
